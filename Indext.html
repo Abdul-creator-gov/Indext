@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIFIBRA — Dari Alam ke Perlindungan Luka</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        forest: '#0c2419',
+                        deep: '#07150f',
+                        ivory: '#f6f3ec',
+                        sand: '#ebe5d8',
+                        leaf: '#1a6b44',
+                        gold: '#e8bd63',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #07150f;
+            color: #f6f3ec;
+            overflow-x: clip;
+        }
+
+        /* ================= SCROLL PROGRESS BAR ================= */
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0; height: 2.5px; width: 0%;
+            background: linear-gradient(90deg, #10b981, #e8bd63, #a3e635);
+            box-shadow: 0 0 12px rgba(232, 189, 99, 0.7);
+            z-index: 9997;
+        }
+
+        /* ================= ORGANIC SPLIT-CURTAIN INTRO ================= */
+        #intro-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .curtain {
+            position: absolute; left: 0; width: 100%; height: 50.5%;
+            background: #081811;
+            transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+            z-index: 1;
+        }
+        .curtain-top { top: 0; border-bottom: 1px solid rgba(232, 189, 99, 0.22); }
+        .curtain-bottom { bottom: 0; border-top: 1px solid rgba(232, 189, 99, 0.22); }
+        #intro-overlay.open .curtain-top { transform: translateY(-102%); }
+        #intro-overlay.open .curtain-bottom { transform: translateY(102%); }
+        #intro-overlay.open .intro-core { opacity: 0; transform: scale(1.08); transition: all 0.42s ease; }
+        #intro-overlay.open { pointer-events: none; }
+
+        .orbit-ring {
+            position: absolute; border-radius: 50%;
+            border: 1px dashed rgba(232, 189, 99, 0.45);
+            animation: spinSlow 10s linear infinite;
+        }
+        .orbit-ring-rev {
+            position: absolute; border-radius: 50%;
+            border: 1.5px solid transparent;
+            border-top-color: #34d399; border-bottom-color: #e8bd63;
+            animation: spinSlow 2.6s linear infinite reverse;
+        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+        /* ================= ADAPTIVE NAVBAR ================= */
+        #navbar {
+            transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, padding 0.3s ease;
+        }
+        #navbar.nav-dark {
+            background: rgba(7, 21, 15, 0.42);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #f6f3ec;
+        }
+        #navbar.nav-light {
+            background: rgba(246, 243, 236, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(12, 36, 25, 0.1);
+            color: #0c2419;
+        }
+        #navbar.nav-light .nav-muted { color: rgba(12, 36, 25, 0.68); }
+        #navbar.nav-light .nav-muted:hover { color: #0c2419; }
+        #navbar.nav-dark .nav-muted { color: rgba(246, 243, 236, 0.75); }
+        #navbar.nav-dark .nav-muted:hover { color: #ffffff; }
+
+        /* ================= SCROLLYTELLING LAYERS ================= */
+        #story-track {
+            position: relative;
+            height: 460vh;
+            width: 100%;
+        }
+        #story-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+        .editorial-title {
+            letter-spacing: -0.03em;
+            line-height: 0.94;
+            text-shadow: 0 12px 45px rgba(0, 0, 0, 0.38);
+        }
+        .scene-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            will-change: opacity, transform;
+        }
+
+        /* Editorial Ivory Storefront Band (Babak 3) */
+        #storefront-band {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            background: linear-gradient(180deg, #faf8f3 0%, #f1ece0 100%);
+            color: #0c2419;
+            opacity: 0;
+            pointer-events: none;
+            will-change: opacity, transform;
+        }
+        #drop-overlay-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 18;
+            pointer-events: none;
+        }
+
+        /* ================= CHAPTER NAV DOTS ================= */
+        .chapter-dot {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .chapter-dot.active {
+            width: 24px;
+            background: #e8bd63;
+            box-shadow: 0 0 10px rgba(232, 189, 99, 0.7);
+        }
+
+        /* ================= CLICK EFFECTS ================= */
+        .click-pulse {
+            position: fixed; width: 14px; height: 14px; border-radius: 50%;
+            border: 1.5px solid rgba(232, 189, 99, 0.85);
+            pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%) scale(0.3);
+            animation: pulseBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pulseBurst { to { opacity: 0; transform: translate(-50%, -50%) scale(4.5); } }
+        .click-spark {
+            position: fixed; width: 4px; height: 4px; border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            animation: sparkFly 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes sparkFly {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+        }
+
+        .ripple-host { position: relative; overflow: hidden; }
+        .ripple-circle {
+            position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.35);
+            transform: scale(0); animation: rippleExpand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; pointer-events: none;
+        }
+        @keyframes rippleExpand { to { transform: scale(3.5); opacity: 0; } }
+
+        .pressable { transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.25s ease; }
+        .pressable:active { transform: scale(0.96); }
+
+        .btn-shimmer { position: relative; overflow: hidden; }
+        .btn-shimmer::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg); transition: 0.6s;
+        }
+        .btn-shimmer:hover::after { left: 150%; }
+
+        /* Light Executive Cards */
+        .exec-card {
+            background: #ffffff;
+            border: 1px solid rgba(12, 36, 25, 0.09);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+        .exec-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(26, 107, 68, 0.38);
+            box-shadow: 0 20px 45px -20px rgba(12, 36, 25, 0.18);
+        }
+
+        /* ================= REVEAL ANIMATION ================= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: all 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-100 { transition-delay: 80ms; }
+        .delay-200 { transition-delay: 160ms; }
+        .delay-300 { transition-delay: 240ms; }
+
+        /* ================= MODALS ================= */
+        .app-modal { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .app-modal.show { opacity: 1; pointer-events: auto; }
+        .app-modal .modal-box {
+            transform: scale(0.93) translateY(18px); opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+        .app-modal.show .modal-box { transform: scale(1) translateY(0); opacity: 1; }
+
+        .tab-panel-enter { animation: tabSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes tabSlideUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(12,36,25,0.04); border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(26,107,68,0.35); border-radius: 10px; }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 9998;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes cueBob {
+            0%, 100% { transform: translateY(0); opacity: 0.9; }
+            50% { transform: translateY(6px); opacity: 0.5; }
+        }
+        .animate-cue { animation: cueBob 2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-600/30 selection:text-emerald-100">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="px-4 py-2.5 rounded-full bg-forest text-ivory border border-amber-300/30 shadow-xl flex items-center gap-2 text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-text">Draft chat berhasil disalin</span>
+    </div>
+
+    <!-- ================= INTRO SPLIT-CURTAIN ================= -->
+    <div id="intro-overlay" aria-hidden="true">
+        <div class="curtain curtain-top"></div>
+        <div class="curtain curtain-bottom"></div>
+        <div class="intro-core relative z-10 flex flex-col items-center text-center px-6">
+            <div class="relative w-24 h-24 flex items-center justify-center mb-5">
+                <div class="orbit-ring w-24 h-24"></div>
+                <div class="orbit-ring-rev" style="width: 74px; height: 74px;"></div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-amber-300 flex items-center justify-center text-deep shadow-[0_0_32px_rgba(232,189,99,0.45)]">
+                    <svg style="width:26px;height:26px;" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+            </div>
+            <h2 class="text-3xl font-extrabold tracking-[0.18em] text-ivory">TRI<span class="text-gold">FIBRA</span></h2>
+            <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-emerald-300/80 mt-2">Dari Alam ke Perlindungan Luka</p>
+            <div class="mt-4 flex items-center gap-3">
+                <div class="w-40 h-[2px] bg-white/10 rounded-full overflow-hidden">
+                    <div id="intro-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-100"></div>
+                </div>
+                <span id="intro-percent" class="font-mono text-xs text-amber-200 w-9 text-right">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ADAPTIVE NAVBAR ================= -->
+    <header id="navbar" class="nav-dark fixed top-0 inset-x-0 z-50 py-3.5">
+        <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
+            <a href="#" onclick="jumpToProgress(0); return false;" class="pressable flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-600 to-amber-300 flex items-center justify-center text-deep font-extrabold shadow-md">
+                    <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </div>
+                <span class="font-extrabold text-lg tracking-tight">TRI<span class="text-emerald-500">FIBRA</span></span>
+                <span class="hidden sm:inline-block ml-2 pl-3 border-l border-current/20 font-mono text-[10px] tracking-[0.18em] uppercase opacity-70">Kalimantan Selatan</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                <button onclick="jumpToProgress(0)" class="nav-muted pressable transition-colors">01 Alam</button>
+                <button onclick="jumpToProgress(0.45)" class="nav-muted pressable transition-colors">02 Ekstraksi</button>
+                <button onclick="jumpToProgress(0.67)" class="nav-muted pressable transition-colors">03 Etalase</button>
+                <button onclick="jumpToProgress(0.95)" class="nav-muted pressable transition-colors">04 Perakitan</button>
+                <a href="#komposisi" class="nav-muted pressable transition-colors">Komposisi</a>
+            </nav>
+
+            <a href="#paket" class="ripple-host pressable btn-shimmer px-4 sm:px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-deep font-bold text-[11px] uppercase tracking-wider shadow-md">
+                Pesan &amp; B2B
+            </a>
+        </div>
+    </header>
+
+    <!-- ================= CHAPTER JUMP INDICATOR (RIGHT) ================= -->
+    <aside aria-label="Navigasi babak cerita" class="hidden sm:flex fixed right-5 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-2.5 px-2.5 py-3 rounded-full bg-deep/45 backdrop-blur-md border border-white/10">
+        <button onclick="jumpToProgress(0.02)" title="Babak 1: Lanskap Alam" class="chapter-btn flex items-center gap-2 group">
+            <span class="font-mono text-[9px] uppercase tracking-wider text-white/0 group-hover:text-white/90 transition-all">Alam</span>
+            <span class="chapter-dot active w-2 h-1.5 rounded-full bg-white/45"></span>
+        </button>
+        <button onclick="jumpToProgress(0.44)" title="Babak 2: Ekstraksi Serat" class="chapter-btn flex items-center gap-2 group">
+            <span class="font-mono text-[9px] uppercase tracking-wider text-white/0 group-hover:text-white/90 transition-all">Serat</span>
+            <span class="chapter-dot w-2 h-1.5 rounded-full bg-white/45"></span>
+        </button>
+        <button onclick="jumpToProgress(0.67)" title="Babak 3: Etalase Putih" class="chapter-btn flex items-center gap-2 group">
+            <span class="font-mono text-[9px] uppercase tracking-wider text-white/0 group-hover:text-white/90 transition-all">Etalase</span>
+            <span class="chapter-dot w-2 h-1.5 rounded-full bg-white/45"></span>
+        </button>
+        <button onclick="jumpToProgress(0.95)" title="Babak 4: Perakitan Plester" class="chapter-btn flex items-center gap-2 group">
+            <span class="font-mono text-[9px] uppercase tracking-wider text-white/0 group-hover:text-white/90 transition-all">Rakit</span>
+            <span class="chapter-dot w-2 h-1.5 rounded-full bg-white/45"></span>
+        </button>
+    </aside>
+
+    <!-- ========================================================================= -->
+    <!-- PINNED SCROLLYTELLING EXPERIENCE (460vh runway, buttery lerp scrubbing)   -->
+    <!-- ========================================================================= -->
+    <section id="story-track" aria-label="Pengalaman interaktif TRIFIBRA">
+        <div id="story-sticky">
+
+            <!-- MAIN PROCEDURAL CANVAS -->
+            <canvas id="scene-canvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+            <!-- Soft Vignette for Crisp Typography Contrast -->
+            <div id="scene-vignette" class="absolute inset-0 z-[2] pointer-events-none" style="background: radial-gradient(ellipse at center, transparent 35%, rgba(6, 20, 14, 0.52) 100%);"></div>
+
+            <!-- SCENE 1A: HERO OPENING -->
+            <div id="scene-1a" class="scene-layer z-10 px-6 text-center">
+                <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-amber-200/95 mb-4 px-4 py-1.5 rounded-full bg-deep/35 backdrop-blur-sm border border-amber-200/25">
+                    Eco-Friendly Medical Innovation • Kalimantan Selatan
+                </span>
+                <h1 class="editorial-title text-5xl sm:text-7xl xl:text-[88px] font-extrabold uppercase text-white max-w-5xl">
+                    Dari Alam.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-200 to-emerald-200">
+                        Ke Perlindungan.
+                    </span>
+                </h1>
+                <p class="mt-5 text-sm sm:text-base text-ivory/85 max-w-xl font-medium">
+                    Plester luka modern dari ekstraksi serat pelepah pisang, selulosa jerami padi, dan eceng gondok lokal.
+                </p>
+                <div class="animate-cue mt-10 flex flex-col items-center gap-1.5">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-100/90">Gulir untuk menyelami proses</span>
+                    <svg class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </div>
+            </div>
+
+            <!-- SCENE 1B: FAST CAMERA DIVE CALLOUT -->
+            <div id="scene-1b" class="scene-layer z-10 px-6 sm:px-14 opacity-0">
+                <div class="w-full max-w-[1440px] flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 mt-auto mb-16 sm:mb-20">
+                    <div class="max-w-md">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-amber-200">Babak 01 // Sumber Bahan Baku</span>
+                        <h2 class="editorial-title text-3xl sm:text-5xl font-extrabold uppercase text-white mt-2">
+                            3 Limbah Lokal.<br>Nilai Baru.
+                        </h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-ivory/85 max-w-sm leading-relaxed sm:text-right bg-deep/35 backdrop-blur-sm px-4 py-3 rounded-xl border border-white/10">
+                        Mengubah residu pelepah pisang, jerami padi, dan gulma eceng gondok di Kalimantan Selatan menjadi bahan baku medis bernilai ekonomi sirkular.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SCENE 2: MACRO FIBER SPLIT CALLOUT -->
+            <div id="scene-2" class="scene-layer z-10 px-6 sm:px-14 opacity-0">
+                <div class="w-full max-w-[1440px] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 my-auto">
+                    <div class="max-w-xs bg-deep/45 backdrop-blur-md p-4 rounded-2xl border border-white/15">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-300">Babak 02 // Ekstraksi</span>
+                        <h2 class="editorial-title text-2xl sm:text-4xl font-extrabold uppercase text-white mt-1.5">
+                            Dipisah.<br>Dimurnikan.
+                        </h2>
+                        <p class="text-xs text-ivory/80 mt-2 leading-relaxed">
+                            Selubung alami dikupas dan diekstrak menjadi jaringan serat selulosa halus yang lembut, berpori, dan siap disterilisasi.
+                        </p>
+                    </div>
+                    <div class="lg:text-right max-w-xs bg-deep/45 backdrop-blur-md p-4 rounded-2xl border border-emerald-300/20 lg:ml-auto">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-300">Sinergi Tiga Serat</span>
+                        <ul class="mt-2 space-y-1.5 text-xs text-ivory/90 font-medium">
+                            <li><span class="text-emerald-300 font-mono mr-1.5">01</span> Pelepah Pisang → Backing Layer</li>
+                            <li><span class="text-amber-300 font-mono mr-1.5">02</span> Jerami Padi → Sterile Pad</li>
+                            <li><span class="text-teal-300 font-mono mr-1.5">03</span> Eceng Gondok → Penguat Matriks</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCENE 3: AIRY IVORY STOREFRONT BAND -->
+            <div id="storefront-band" class="flex flex-col justify-between py-16 sm:py-20 px-5 sm:px-8 lg:px-12 overflow-y-auto">
+                <div class="max-w-[1440px] w-full mx-auto flex-1 flex flex-col justify-center">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-forest/15">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-leaf font-semibold">Babak 03 // Etalase &amp; Struktur Produk</span>
+                            <h2 class="text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-forest leading-none mt-1.5">
+                                Serat Lokal.<br>Standar Medis.
+                            </h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-forest/70 max-w-md leading-relaxed">
+                            Dari laboratorium pengujian material dan mikrobiologi langsung menuju perlindungan luka harian, kotak P3K sekolah, dan pengadaan fasilitas kesehatan.
+                        </p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-12 gap-5 items-center my-6">
+                        <div class="lg:col-span-5 grid sm:grid-cols-2 gap-3.5">
+                            <button onclick="openMaterialModal('pisang')" class="ripple-host pressable text-left p-4 rounded-2xl bg-white border border-forest/10 hover:border-leaf/45 shadow-sm transition-all">
+                                <span class="font-mono text-[9px] uppercase tracking-wider text-leaf font-semibold">01 / Backing</span>
+                                <h3 class="text-sm font-extrabold text-forest mt-1">Pelepah Pisang</h3>
+                                <p class="text-[11px] text-forest/65 mt-1 leading-relaxed">Lapisan dasar lentur dan berpori agar kulit tetap bernapas.</p>
+                                <span class="inline-block mt-2.5 font-mono text-[10px] font-semibold text-leaf">Lihat detail ↗</span>
+                            </button>
+                            <button onclick="openMaterialModal('jerami')" class="ripple-host pressable text-left p-4 rounded-2xl bg-white border border-forest/10 hover:border-amber-600/45 shadow-sm transition-all">
+                                <span class="font-mono text-[9px] uppercase tracking-wider text-amber-700 font-semibold">02 / Sterile Pad</span>
+                                <h3 class="text-sm font-extrabold text-forest mt-1">Jerami Padi</h3>
+                                <p class="text-[11px] text-forest/65 mt-1 leading-relaxed">Bantalan selulosa penyerap lembut dan higienis di luka.</p>
+                                <span class="inline-block mt-2.5 font-mono text-[10px] font-semibold text-amber-700">Lihat detail ↗</span>
+                            </button>
+                        </div>
+
+                        <div class="hidden lg:flex lg:col-span-2 h-36 items-center justify-center">
+                            <div class="h-full w-px border-r border-dashed border-forest/20 relative flex items-center justify-center">
+                                <span class="px-2 py-1 rounded bg-ivory font-mono text-[9px] uppercase tracking-widest text-forest/55 -rotate-90 whitespace-nowrap">Menuju Perakitan ↓</span>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 grid sm:grid-cols-2 gap-3.5">
+                            <button onclick="openMaterialModal('eceng')" class="ripple-host pressable text-left p-4 rounded-2xl bg-white border border-forest/10 hover:border-teal-600/45 shadow-sm transition-all">
+                                <span class="font-mono text-[9px] uppercase tracking-wider text-teal-700 font-semibold">03 / Penguat</span>
+                                <h3 class="text-sm font-extrabold text-forest mt-1">Eceng Gondok</h3>
+                                <p class="text-[11px] text-forest/65 mt-1 leading-relaxed">Penguat matriks komposit sekaligus konservasi sungai.</p>
+                                <span class="inline-block mt-2.5 font-mono text-[10px] font-semibold text-teal-700">Lihat detail ↗</span>
+                            </button>
+                            <button onclick="openMaterialModal('qc')" class="ripple-host pressable text-left p-4 rounded-2xl bg-forest text-ivory hover:bg-forest/95 shadow-sm transition-all">
+                                <span class="font-mono text-[9px] uppercase tracking-wider text-amber-300 font-semibold">04 / Med-Grade</span>
+                                <h3 class="text-sm font-extrabold mt-1">Standar Medis</h3>
+                                <p class="text-[11px] text-ivory/75 mt-1 leading-relaxed">Adhesive lembut, release liner &amp; uji sterilitas ketat.</p>
+                                <span class="inline-block mt-2.5 font-mono text-[10px] font-semibold text-amber-300">Lihat detail ↗</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-forest/15 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-wider text-forest/65">
+                        <span>• Riset bersama ULM &amp; Lab Pengujian</span>
+                        <span>• Mendukung SDGs 3, 8, 9 &amp; 12</span>
+                        <span>• Varian: Satuan, Multipack &amp; P3K</span>
+                        <a href="#paket" class="text-leaf font-bold hover:underline">Lompat ke Pemesanan →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOP TRANSPARENT CANVAS FOR FALLING FIBER LAYERS -->
+            <canvas id="drop-overlay-canvas"></canvas>
+
+            <!-- SCENE 4: STERILE ASSEMBLY VORTEX & EXPLODED PLASTER SNAP -->
+            <div id="scene-4" class="scene-layer z-10 px-6 sm:px-14 opacity-0">
+                <div class="w-full max-w-[1440px] flex flex-col lg:flex-row justify-between items-center gap-6 my-auto">
+                    <div class="max-w-xs sm:max-w-sm text-center lg:text-left">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.24em] text-amber-300">Babak 04 // Sterile Assembly</span>
+                        <h2 id="scene-4-title" class="editorial-title text-3xl sm:text-5xl font-extrabold uppercase text-white mt-2">
+                            Dirakit.<br>Disterilkan.
+                        </h2>
+                        <p class="text-xs sm:text-sm text-ivory/80 mt-3 leading-relaxed">
+                            Pelepah pisang, bantalan selulosa jerami, penguat eceng gondok, perekat <em>medical-grade</em>, dan <em>release liner</em> menyatu menjadi satu plester siap pakai.
+                        </p>
+                        <div class="mt-4 hidden lg:flex flex-wrap gap-1.5 text-[10px] font-mono">
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-emerald-200 border border-white/10">5 Lapisan Terintegrasi</span>
+                            <span class="px-2 py-0.5 rounded bg-white/10 text-amber-200 border border-white/10">Uji Lab &amp; Mikrobiologi</span>
+                        </div>
+                    </div>
+
+                    <div id="scene-4-cta" class="max-w-xs text-center lg:text-right flex flex-col items-center lg:items-end gap-3 opacity-0 transition-opacity duration-300">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">Hasil Akhir • TRIFIBRA Series</span>
+                        <p class="text-xs text-ivory/85">Gulir ke bawah untuk membedah tiap komponen serta memilih paket dengan draft pesanan WhatsApp otomatis.</p>
+                        <div class="flex flex-wrap justify-center lg:justify-end gap-2.5 pt-1">
+                            <a href="#komposisi" class="scene-4-link pointer-events-none ripple-host pressable px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-xs uppercase tracking-wider">
+                                Bedah Komposisi ↓
+                            </a>
+                            <a href="#paket" class="scene-4-link pointer-events-none ripple-host pressable btn-shimmer px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-deep font-bold text-xs uppercase tracking-wider shadow-lg">
+                                Pesan / B2B
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- BELOW-THE-FOLD EXECUTIVE LIGHT STOREFRONT (Airy Ivory, Compact, Full-W)   -->
+    <!-- ========================================================================= -->
+    <main class="relative z-20 bg-ivory text-forest">
+
+        <!-- SECTION A: KOMPOSISI INTERAKTIF -->
+        <section id="komposisi" class="py-16 border-b border-forest/10">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 reveal">
+                    <div>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-leaf font-semibold">01 // Bio-Material &amp; Quality Control</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-forest mt-1.5">
+                            Komposisi Serat &amp; Standar Medis
+                        </h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-forest/70 max-w-md leading-relaxed">
+                        Klik kartu komponen mana saja untuk membaca alasan pemilihan bahan, fungsi strukturnya, kontribusi produk, serta mitra terkait.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Card 1 -->
+                    <div role="button" tabindex="0" onclick="openMaterialModal('pisang')" onkeydown="handleCardKey(event, 'pisang')" class="reveal exec-card ripple-host cursor-pointer rounded-2xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-leaf flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                </div>
+                                <span class="font-mono text-[10px] text-forest/45 font-semibold">FIBER-01</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-forest mb-1.5">Pelepah Pisang</h3>
+                            <p class="text-xs text-forest/70 leading-relaxed">
+                                Lapisan dasar plester yang kuat, lentur mengikuti lekuk kulit, serta memiliki sirkulasi udara alami agar luka tetap nyaman.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3.5 border-t border-forest/10 flex items-center justify-between font-mono text-[11px] font-semibold text-leaf">
+                            <span>Lapisan Dasar</span>
+                            <span class="group-hover:translate-x-1 transition-transform">Detail ↗</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div role="button" tabindex="0" onclick="openMaterialModal('jerami')" onkeydown="handleCardKey(event, 'jerami')" class="reveal delay-100 exec-card ripple-host cursor-pointer rounded-2xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/></svg>
+                                </div>
+                                <span class="font-mono text-[10px] text-forest/45 font-semibold">FIBER-02</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-forest mb-1.5">Jerami Padi</h3>
+                            <p class="text-xs text-forest/70 leading-relaxed">
+                                Selulosa hasil ekstraksi dan sterilisasi untuk bantalan penyerap (<em>absorbent pad</em>) yang lembut dan tidak mudah lengket.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3.5 border-t border-forest/10 flex items-center justify-between font-mono text-[11px] font-semibold text-amber-800">
+                            <span>Bantalan Penyerap</span>
+                            <span class="group-hover:translate-x-1 transition-transform">Detail ↗</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div role="button" tabindex="0" onclick="openMaterialModal('eceng')" onkeydown="handleCardKey(event, 'eceng')" class="reveal delay-200 exec-card ripple-host cursor-pointer rounded-2xl p-6 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-5">
+                                <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                                </div>
+                                <span class="font-mono text-[10px] text-forest/45 font-semibold">FIBER-03</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-forest mb-1.5">Eceng Gondok</h3>
+                            <p class="text-xs text-forest/70 leading-relaxed">
+                                Mengubah gulma perairan lokal menjadi serat penguat komposit bernilai tambah sekaligus membantu konservasi sungai.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3.5 border-t border-forest/10 flex items-center justify-between font-mono text-[11px] font-semibold text-teal-800">
+                            <span>Penguat Matriks</span>
+                            <span class="group-hover:translate-x-1 transition-transform">Detail ↗</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Featured Dark Forest QC Card -->
+                    <div role="button" tabindex="0" onclick="openMaterialModal('qc')" onkeydown="handleCardKey(event, 'qc')" class="reveal delay-300 ripple-host cursor-pointer rounded-2xl p-6 bg-forest text-ivory hover:bg-[#123325] shadow-lg transition-all hover:-translate-y-1 flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300 font-semibold">Quality Control</span>
+                                <span class="font-mono text-[10px] text-amber-300/90 group-hover:translate-x-1 transition-transform">Detail ↗</span>
+                            </div>
+                            <h3 class="text-lg font-extrabold mb-1.5">Standar Medis Ketat</h3>
+                            <p class="text-xs text-ivory/75 leading-relaxed">
+                                Dipadukan dengan <em>medical-grade adhesive</em>, <em>release liner</em>, dan pengujian mikrobiologi serta biokompatibilitas.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mt-5">
+                            <span class="px-2 py-1 rounded-md bg-white/10 text-emerald-200 text-[10px] font-semibold">✓ Uji Mikrobiologi</span>
+                            <span class="px-2 py-1 rounded-md bg-white/10 text-amber-200 text-[10px] font-semibold">✓ Ramah Kulit</span>
+                            <span class="px-2 py-1 rounded-md bg-white/10 text-teal-200 text-[10px] font-semibold">✓ Minim Plastik</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION B: NILAI TAMBAH & EKOSISTEM -->
+        <section id="ekosistem" class="py-16 bg-sand/65 border-b border-forest/10">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid lg:grid-cols-12 gap-8 items-stretch">
+                <div class="lg:col-span-7 flex flex-col reveal">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-leaf font-semibold">02 // System Overview</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-forest mt-0.5">Nilai Tambah TRIFIBRA</h2>
+                        </div>
+                        <div class="flex gap-1 p-1 bg-white rounded-full border border-forest/10 shadow-sm">
+                            <button onclick="switchTab('proses')" id="tab-proses" class="tab-btn ripple-host pressable px-4 py-1.5 rounded-full text-xs font-bold bg-forest text-ivory">Teknologi</button>
+                            <button onclick="switchTab('dampak')" id="tab-dampak" class="tab-btn ripple-host pressable px-4 py-1.5 rounded-full text-xs font-semibold text-forest/65 hover:text-forest">Sirkular</button>
+                            <button onclick="switchTab('segmen')" id="tab-segmen" class="tab-btn ripple-host pressable px-4 py-1.5 rounded-full text-xs font-semibold text-forest/65 hover:text-forest">Segmen</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-forest/10 p-6 sm:p-8 shadow-sm flex-1 flex items-center">
+                        <div id="tab-display" class="w-full grid sm:grid-cols-12 gap-6 items-center"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col reveal delay-100">
+                    <div class="mb-5">
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-leaf font-semibold">03 // Strategic Ecosystem</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-forest mt-0.5">Kolaborasi Hulu ke Hilir</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 flex-1">
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-leaf font-semibold">Bahan Baku</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Kelompok Tani Pisang</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-amber-700 font-semibold">Bahan Baku</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Gapoktan Padi</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-teal-700 font-semibold">Bahan Baku</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Pengumpul Eceng Gondok</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-leaf font-semibold">Riset &amp; Lab</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">ULM &amp; Lab Material</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-amber-700 font-semibold">Manufaktur &amp; QA</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Industri Alkes &amp; Sertifikasi</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-teal-700 font-semibold">Distribusi</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Apotek &amp; Distributor Alkes</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-leaf font-semibold">Kelembagaan</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">Dinkes, Distan &amp; DLH</p>
+                        </div>
+                        <div class="exec-card rounded-xl p-4 flex flex-col justify-center">
+                            <span class="font-mono text-[9px] uppercase text-amber-700 font-semibold">Kemanusiaan</span>
+                            <p class="text-xs font-bold text-forest mt-0.5">PMI &amp; Komunitas Hijau</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION C: PILIHAN PAKET & PENGADAAN B2B -->
+        <section id="paket" class="py-16">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 reveal">
+                    <div>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-leaf font-semibold">04 // Deployment &amp; Procurement</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-forest mt-1.5">Pilihan Paket &amp; Pengadaan</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-forest/70 max-w-md leading-relaxed">
+                        Setiap tombol otomatis menyiapkan formulir dan <strong>draft chat WhatsApp khusus</strong> sesuai kebutuhan paket — bisa langsung diedit, disalin, atau dikirim.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Package 1: Multipack -->
+                    <div class="reveal exec-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-forest/55 font-semibold">Personal Care</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-leaf text-[10px] font-semibold">Ritel &amp; Harian</span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-forest mt-1.5">TRIFIBRA Multipack</h3>
+                            <p class="text-xs text-forest/70 mt-2 leading-relaxed">Kemasan ringkas untuk aktivitas harian, tas kerja, kendaraan, maupun olahraga.</p>
+
+                            <!-- Quick Specs -->
+                            <div class="mt-4 grid grid-cols-2 gap-2 text-[10px]">
+                                <div class="p-2 rounded-lg bg-sand/60 border border-forest/5">
+                                    <span class="block font-mono text-forest/50 uppercase">Varian Isi</span>
+                                    <span class="font-bold text-forest">Satuan / 10 / 20 pcs</span>
+                                </div>
+                                <div class="p-2 rounded-lg bg-sand/60 border border-forest/5">
+                                    <span class="block font-mono text-forest/50 uppercase">Skema Order</span>
+                                    <span class="font-bold text-forest">Fleksibel (Personal)</span>
+                                </div>
+                            </div>
+
+                            <ul class="mt-4 space-y-2.5 text-xs text-forest/85 border-t border-forest/10 pt-4">
+                                <li class="flex items-center gap-2"><span class="text-leaf font-bold">✓</span> Pilihan satuan &amp; multipack steril</li>
+                                <li class="flex items-center gap-2"><span class="text-leaf font-bold">✓</span> Kemasan individual higienis</li>
+                                <li class="flex items-center gap-2"><span class="text-leaf font-bold">✓</span> Lentur &amp; nyaman untuk pemakaian harian</li>
+                            </ul>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="openOrderModal('multipack')" class="ripple-host pressable w-full py-3 rounded-xl bg-sand hover:bg-forest hover:text-ivory text-forest font-bold text-xs uppercase tracking-wider transition-colors">
+                                Pesan Multipack →
+                            </button>
+                            <p class="mt-2 text-center font-mono text-[10px] text-forest/50">Draft WA: Varian • Jumlah • Alamat</p>
+                        </div>
+                    </div>
+
+                    <!-- Package 2: P3K Eco-Medical (Featured) -->
+                    <div class="reveal delay-100 rounded-2xl p-7 bg-forest text-ivory shadow-xl flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -top-14 -right-14 w-44 h-44 bg-amber-300/15 blur-3xl rounded-full pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Rekomendasi</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[10px] font-semibold">Medication Kit</span>
+                            </div>
+                            <h3 class="text-xl font-extrabold mt-1.5">Paket P3K Eco-Medical</h3>
+                            <p class="text-xs text-ivory/75 mt-2 leading-relaxed">Solusi pertolongan pertama lengkap untuk rumah tangga, UKS sekolah, kampus, dan area kerja.</p>
+
+                            <!-- Quick Specs -->
+                            <div class="mt-4 grid grid-cols-2 gap-2 text-[10px]">
+                                <div class="p-2 rounded-lg bg-white/10 border border-white/10">
+                                    <span class="block font-mono text-ivory/60 uppercase">Peruntukan</span>
+                                    <span class="font-bold text-ivory">Rumah, UKS &amp; Kantor</span>
+                                </div>
+                                <div class="p-2 rounded-lg bg-white/10 border border-white/10">
+                                    <span class="block font-mono text-ivory/60 uppercase">Opsi Lanjut</span>
+                                    <span class="font-bold text-amber-200">Kit Baru &amp; Refill</span>
+                                </div>
+                            </div>
+
+                            <ul class="mt-4 space-y-2.5 text-xs text-ivory/90 border-t border-white/15 pt-4">
+                                <li class="flex items-center gap-2"><span class="text-amber-300 font-bold">✓</span> Beragam ukuran plester TRIFIBRA</li>
+                                <li class="flex items-center gap-2"><span class="text-amber-300 font-bold">✓</span> Kotak P3K ringkas &amp; higienis</li>
+                                <li class="flex items-center gap-2"><span class="text-amber-300 font-bold">✓</span> Panduan penanganan luka ringan &amp; opsi refill</li>
+                            </ul>
+                        </div>
+                        <div class="relative mt-6">
+                            <button onclick="openOrderModal('p3k')" class="ripple-host pressable btn-shimmer w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-300 text-deep font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                                Pesan Paket P3K →
+                            </button>
+                            <p class="mt-2 text-center font-mono text-[10px] text-ivory/55">Draft WA: Unit • Jenis Kit • Ukuran • Refill</p>
+                        </div>
+                    </div>
+
+                    <!-- Package 3: B2B & Partnership -->
+                    <div class="reveal delay-200 exec-card rounded-2xl p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-teal-800 font-semibold">B2B &amp; Institutional</span>
+                                <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-semibold">Grosir &amp; ESG</span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-forest mt-1.5">Pengadaan &amp; Kemitraan</h3>
+                            <p class="text-xs text-forest/70 mt-2 leading-relaxed">Suplai volume besar untuk apotek, klinik, puskesmas, rumah sakit, perkebunan, dan perusahaan.</p>
+
+                            <!-- Quick Specs -->
+                            <div class="mt-4 grid grid-cols-2 gap-2 text-[10px]">
+                                <div class="p-2 rounded-lg bg-sand/60 border border-forest/5">
+                                    <span class="block font-mono text-forest/50 uppercase">Skema</span>
+                                    <span class="font-bold text-forest">Suplai / Distributor</span>
+                                </div>
+                                <div class="p-2 rounded-lg bg-sand/60 border border-forest/5">
+                                    <span class="block font-mono text-forest/50 uppercase">Dokumen</span>
+                                    <span class="font-bold text-forest">Quotation / MoU</span>
+                                </div>
+                            </div>
+
+                            <ul class="mt-4 space-y-2.5 text-xs text-forest/85 border-t border-forest/10 pt-4">
+                                <li class="flex items-center gap-2"><span class="text-teal-700 font-bold">✓</span> Skema grosir &amp; kontrak suplai rutin</li>
+                                <li class="flex items-center gap-2"><span class="text-teal-700 font-bold">✓</span> Mendukung inisiatif ESG / CSR instansi</li>
+                                <li class="flex items-center gap-2"><span class="text-teal-700 font-bold">✓</span> Peluang distributor, reseller &amp; lisensi</li>
+                            </ul>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="openOrderModal('b2b')" class="ripple-host pressable w-full py-3 rounded-xl bg-sand hover:bg-forest hover:text-ivory text-forest font-bold text-xs uppercase tracking-wider transition-colors">
+                                Ajukan Penawaran B2B →
+                            </button>
+                            <p class="mt-2 text-center font-mono text-[10px] text-forest/50">Draft WA: Instansi • Skema • Volume • Dokumen</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compact Operational Info Strip -->
+                <div class="mt-8 grid md:grid-cols-3 gap-4 pt-6 border-t border-forest/10 reveal">
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-leaf font-mono text-xs font-bold flex items-center justify-center shrink-0">01</span>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-forest">Konfirmasi Harga &amp; Stok Transparan</h4>
+                            <p class="text-[11px] text-forest/70 mt-0.5 leading-relaxed">Rincian harga menyesuaikan varian isi, kebutuhan kustom, serta volume pengadaan saat konfirmasi lewat WhatsApp.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">02</span>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-forest">Riset &amp; Kontrol Kualitas Ketat</h4>
+                            <p class="text-[11px] text-forest/70 mt-0.5 leading-relaxed">Pengembangan bersama laboratorium material, pengujian mikrobiologi, dan tahapan biokompatibilitas menuju standar alat kesehatan.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 font-mono text-xs font-bold flex items-center justify-center shrink-0">03</span>
+                        <div>
+                            <h4 class="text-xs font-extrabold text-forest">Pengiriman &amp; Kolaborasi Daerah</h4>
+                            <p class="text-[11px] text-forest/70 mt-0.5 leading-relaxed">Berbasis di Kalimantan Selatan dan terbuka untuk diskusi distribusi, presentasi produk, serta kolaborasi program CSR/ESG.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLEAN EXECUTIVE FOOTER -->
+        <footer class="bg-forest text-ivory/70 py-8 border-t border-white/10 text-xs">
+            <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span><strong class="text-ivory">TRIFIBRA</strong> — Inovasi Plester Luka Berkelanjutan • Kalimantan Selatan</span>
+                </div>
+                <div class="flex flex-wrap gap-6 font-mono text-[10px] uppercase tracking-wider">
+                    <button onclick="jumpToProgress(0)" class="hover:text-amber-200 transition-colors">Kembali ke Atas ↑</button>
+                    <a href="#komposisi" class="hover:text-amber-200 transition-colors">Komposisi</a>
+                    <a href="#ekosistem" class="hover:text-amber-200 transition-colors">Mitra</a>
+                    <a href="#paket" class="hover:text-amber-200 transition-colors">Pengadaan</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ================= MATERIAL DETAIL MODAL ================= -->
+    <div id="material-modal" class="app-modal fixed inset-0 z-50 flex items-center justify-center bg-deep/80 backdrop-blur-md p-4" onclick="handleModalBackdrop(event, 'material-modal')" aria-hidden="true">
+        <div class="modal-box bg-ivory text-forest rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-forest/15 shadow-2xl overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-forest/10 flex flex-wrap items-center justify-between gap-3 bg-white">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="renderMaterialDetail('pisang')" data-mat="pisang" class="mat-tab pressable px-3 py-1 rounded-full text-[11px] font-semibold transition-all">Pelepah Pisang</button>
+                    <button onclick="renderMaterialDetail('jerami')" data-mat="jerami" class="mat-tab pressable px-3 py-1 rounded-full text-[11px] font-semibold transition-all">Jerami Padi</button>
+                    <button onclick="renderMaterialDetail('eceng')" data-mat="eceng" class="mat-tab pressable px-3 py-1 rounded-full text-[11px] font-semibold transition-all">Eceng Gondok</button>
+                    <button onclick="renderMaterialDetail('qc')" data-mat="qc" class="mat-tab pressable px-3 py-1 rounded-full text-[11px] font-semibold transition-all">Standar Medis</button>
+                </div>
+                <button onclick="closeMaterialModal()" aria-label="Tutup detail" class="pressable w-8 h-8 rounded-full hover:bg-forest/10 flex items-center justify-center text-forest/70 hover:text-forest shrink-0">✕</button>
+            </div>
+            <div id="material-modal-body" class="p-5 sm:p-7 overflow-y-auto custom-scroll"></div>
+        </div>
+    </div>
+
+    <!-- ================= DYNAMIC ORDER & WHATSAPP DRAFT MODAL ================= -->
+    <div id="order-modal" class="app-modal fixed inset-0 z-50 flex items-center justify-center bg-deep/80 backdrop-blur-md p-4" onclick="handleModalBackdrop(event, 'order-modal')" aria-hidden="true">
+        <div class="modal-box bg-ivory text-forest rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-forest/15 shadow-2xl overflow-hidden">
+            <!-- Top Package Switcher Bar -->
+            <div class="px-5 sm:px-6 py-4 border-b border-forest/10 bg-white flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="switchOrderPackage('multipack')" data-pkg="multipack" class="pkg-tab pressable px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all">Multipack</button>
+                    <button type="button" onclick="switchOrderPackage('p3k')" data-pkg="p3k" class="pkg-tab pressable px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all">Paket P3K</button>
+                    <button type="button" onclick="switchOrderPackage('b2b')" data-pkg="b2b" class="pkg-tab pressable px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all">Pengadaan B2B</button>
+                </div>
+                <button type="button" onclick="closeOrderModal()" aria-label="Tutup formulir" class="pressable w-8 h-8 rounded-full hover:bg-forest/10 flex items-center justify-center text-forest/70 hover:text-forest shrink-0">✕</button>
+            </div>
+
+            <!-- Modal Body: Left Dynamic Form + Right Live WhatsApp Draft Preview -->
+            <div class="p-5 sm:p-6 overflow-y-auto custom-scroll">
+                <div class="mb-5">
+                    <span id="order-badge" class="font-mono text-[10px] uppercase tracking-wider text-leaf font-semibold"></span>
+                    <h3 id="selected-package" class="text-xl sm:text-2xl font-extrabold text-forest mt-0.5"></h3>
+                    <p id="order-subtitle" class="text-xs text-forest/70 mt-1"></p>
+                </div>
+
+                <form id="order-form" onsubmit="submitOrder(event)" class="grid lg:grid-cols-12 gap-6 items-start">
+                    <!-- Dynamic Inputs (7 cols) -->
+                    <div class="lg:col-span-7">
+                        <div id="order-fields" class="grid sm:grid-cols-2 gap-3.5"></div>
+                    </div>
+
+                    <!-- Live WhatsApp Draft Preview (5 cols) -->
+                    <div class="lg:col-span-5 flex flex-col gap-3">
+                        <div class="rounded-2xl border border-emerald-700/20 bg-[#e8efe7] overflow-hidden shadow-inner">
+                            <div class="px-4 py-2.5 bg-forest text-ivory flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <span class="font-mono text-[10px] uppercase tracking-wider">Pratinjau Draft WhatsApp</span>
+                                </div>
+                                <span id="draft-tag" class="font-mono text-[9px] text-amber-300 uppercase">Otomatis</span>
+                            </div>
+                            <div class="p-3.5">
+                                <div class="bg-white rounded-xl rounded-tl-sm p-3.5 shadow-sm border border-forest/5 max-h-60 overflow-y-auto custom-scroll">
+                                    <pre id="wa-preview-text" class="font-sans text-[11.5px] leading-relaxed text-forest/90 whitespace-pre-wrap break-words"></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row lg:flex-col gap-2">
+                            <button type="submit" id="wa-submit-btn" class="ripple-host pressable btn-shimmer w-full py-3 rounded-xl bg-forest hover:bg-[#123325] text-ivory font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md">
+                                <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.47 0 .11 5.36.11 11.95c0 2.11.55 4.17 1.6 5.99L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.43zM12.07 21.84h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.84 9.84 0 01-1.51-5.29c0-5.44 4.43-9.87 9.87-9.87 2.64 0 5.12 1.03 6.98 2.89a9.81 9.81 0 012.89 6.98c0 5.45-4.43 9.89-9.88 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+                                <span id="wa-submit-label">Kirim via WhatsApp Business</span>
+                            </button>
+                            <button type="button" onclick="copyWaDraft()" class="ripple-host pressable w-full py-2.5 rounded-xl bg-white hover:bg-sand text-forest border border-forest/15 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                <span>Salin Draft Chat</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT: SMOOTH LERP SCROLLYTELLING & DYNAMIC WHATSAPP DRAFT ENGINE    -->
+    <!-- ========================================================================= -->
+    <script>
+        /* Ganti nomor di bawah ini jika ingin diarahkan ke nomor WhatsApp Business resmi TRIFIBRA */
+        const WA_NUMBER = "62882022517689";
+
+        /* ================= 0. INTRO SPLIT-CURTAIN ================= */
+        (function initIntro() {
+            const bar = document.getElementById('intro-bar');
+            const pct = document.getElementById('intro-percent');
+            const overlay = document.getElementById('intro-overlay');
+            let val = 0;
+            const timer = setInterval(() => {
+                val += Math.floor(Math.random() * 18) + 10;
+                if (val >= 100) {
+                    val = 100;
+                    clearInterval(timer);
+                    bar.style.width = '100%';
+                    pct.textContent = '100%';
+                    setTimeout(() => {
+                        overlay.classList.add('open');
+                        setTimeout(() => overlay.remove(), 1000);
+                    }, 180);
+                } else {
+                    bar.style.width = val + '%';
+                    pct.textContent = val + '%';
+                }
+            }, 70);
+        })();
+
+        /* ================= 1. SCROLL UTILITY & HELPERS ================= */
+        const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const smooth = (t) => t * t * (3 - 2 * t);
+        const range = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+
+        const storyTrack = document.getElementById('story-track');
+        const sceneCanvas = document.getElementById('scene-canvas');
+        const ctx = sceneCanvas.getContext('2d');
+        const dropCanvas = document.getElementById('drop-overlay-canvas');
+        const dctx = dropCanvas.getContext('2d');
+
+        let vw = 0, vh = 0, dpr = 1;
+        function resizeCanvases() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            vw = window.innerWidth;
+            vh = window.innerHeight;
+            sceneCanvas.width = vw * dpr;
+            sceneCanvas.height = vh * dpr;
+            sceneCanvas.style.width = vw + 'px';
+            sceneCanvas.style.height = vh + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            dropCanvas.width = vw * dpr;
+            dropCanvas.height = vh * dpr;
+            dropCanvas.style.width = vw + 'px';
+            dropCanvas.style.height = vh + 'px';
+            dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        function jumpToProgress(p) {
+            const maxScroll = Math.max(1, storyTrack.offsetHeight - window.innerHeight);
+            window.scrollTo({ top: storyTrack.offsetTop + maxScroll * p, behavior: 'smooth' });
+        }
+
+        const motes = Array.from({ length: 48 }, (_, i) => ({
+            x: (Math.sin(i * 78.233) * 0.5 + 0.5),
+            y: (Math.cos(i * 45.164) * 0.5 + 0.5),
+            z: 0.25 + ((i * 37) % 100) / 100,
+            r: 1.4 + (i % 4) * 0.9,
+            speed: 0.00018 + (i % 5) * 0.00008,
+            gold: i % 3 !== 0
+        }));
+
+        const vortexRibbons = Array.from({ length: 64 }, (_, i) => ({
+            angle: (i / 64) * Math.PI * 2,
+            dist: 0.14 + ((i * 19) % 100) / 160,
+            len: 0.25 + (i % 5) * 0.11,
+            width: 1.2 + (i % 3) * 1.1,
+            tint: i % 3 === 0 ? 'rgba(110, 231, 183,' : i % 3 === 1 ? 'rgba(242, 208, 128,' : 'rgba(248, 245, 236,'
+        }));
+
+        /* ================= 2. PROCEDURAL SCENE RENDERERS ================= */
+        function drawValleyScene(pDive, t) {
+            const sky = ctx.createLinearGradient(0, 0, 0, vh);
+            sky.addColorStop(0, '#c8d9c0');
+            sky.addColorStop(0.28, '#f5e2b1');
+            sky.addColorStop(0.46, '#e8c47d');
+            sky.addColorStop(0.62, '#1d5c38');
+            sky.addColorStop(1, '#082114');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, vw, vh);
+
+            const sunX = vw * 0.5;
+            const sunY = vh * (0.37 - pDive * 0.08);
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(vw, vh) * 0.55);
+            sunGlow.addColorStop(0, 'rgba(255, 249, 224, 0.95)');
+            sunGlow.addColorStop(0.2, 'rgba(246, 209, 125, 0.55)');
+            sunGlow.addColorStop(0.55, 'rgba(218, 178, 92, 0.12)');
+            sunGlow.addColorStop(1, 'rgba(218, 178, 92, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.fillRect(0, 0, vw, vh);
+
+            ctx.save();
+            ctx.globalAlpha = 0.14 + pDive * 0.08;
+            for (let i = -3; i <= 3; i++) {
+                const beamX = sunX + i * vw * 0.14 + Math.sin(t * 0.35 + i) * 18;
+                const grad = ctx.createLinearGradient(sunX, sunY, beamX, vh);
+                grad.addColorStop(0, 'rgba(255, 246, 205, 0.9)');
+                grad.addColorStop(1, 'rgba(255, 246, 205, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(sunX - 18, sunY);
+                ctx.lineTo(sunX + 18, sunY);
+                ctx.lineTo(beamX + vw * 0.09, vh);
+                ctx.lineTo(beamX - vw * 0.09, vh);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+
+            const horizonY = vh * (0.48 - pDive * 0.05);
+            const ridgeLayers = [
+                { y: -42, amp: 58, col: 'rgba(63, 102, 82, 0.42)', scale: 1 + pDive * 0.15 },
+                { y: -12, amp: 44, col: 'rgba(37, 83, 57, 0.7)', scale: 1 + pDive * 0.28 },
+                { y: 12, amp: 28, col: '#184b30', scale: 1 + pDive * 0.45 }
+            ];
+            ridgeLayers.forEach((layer, idx) => {
+                ctx.fillStyle = layer.col;
+                ctx.beginPath();
+                ctx.moveTo(0, vh);
+                for (let x = 0; x <= vw; x += 24) {
+                    const nx = ((x - vw / 2) / layer.scale + vw / 2) / vw;
+                    const h = Math.sin(nx * 5.2 + idx * 1.4) * layer.amp + Math.cos(nx * 10.5 - idx) * (layer.amp * 0.42);
+                    ctx.lineTo(x, horizonY + layer.y - h);
+                }
+                ctx.lineTo(vw, vh);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            const gTop = horizonY + 8;
+            const groundGrad = ctx.createLinearGradient(0, gTop, 0, vh);
+            groundGrad.addColorStop(0, '#2c6b3a');
+            groundGrad.addColorStop(0.35, '#194d2c');
+            groundGrad.addColorStop(1, '#082013');
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(0, gTop, vw, vh - gTop);
+
+            ctx.save();
+            const rivGrad = ctx.createLinearGradient(vw * 0.45, gTop, vw * 0.55, vh);
+            rivGrad.addColorStop(0, 'rgba(245, 224, 152, 0.45)');
+            rivGrad.addColorStop(0.45, 'rgba(38, 130, 114, 0.35)');
+            rivGrad.addColorStop(1, 'rgba(13, 66, 56, 0.2)');
+            ctx.fillStyle = rivGrad;
+            ctx.beginPath();
+            ctx.moveTo(vw * 0.48, gTop);
+            ctx.lineTo(vw * 0.52, gTop);
+            ctx.quadraticCurveTo(vw * 0.62, gTop + (vh - gTop) * 0.5, vw * 0.72, vh);
+            ctx.lineTo(vw * 0.28, vh);
+            ctx.quadraticCurveTo(vw * 0.38, gTop + (vh - gTop) * 0.5, vw * 0.48, gTop);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            const travel = pDive * 6.5;
+            const numRows = 22;
+            for (let i = 0; i < numRows; i++) {
+                let z = 1 - ((i / numRows + travel * 0.35) % 1);
+                if (z < 0.04) continue;
+                const depth = Math.pow(1 - z, 2.35);
+                const rowY = gTop + depth * (vh - gTop + 90);
+                const fog = smooth(clamp(z * 1.15));
+                const spread = 0.06 + depth * 1.18;
+
+                for (let side of [-1, 1]) {
+                    for (let j = 0; j < 5; j++) {
+                        const laneOffset = (0.14 + j * 0.22) * spread;
+                        const cx = sunX + side * vw * laneOffset;
+                        const leafScale = 12 + depth * 110;
+                        const sway = Math.sin(t * 1.3 + i * 0.9 + j) * (2 + depth * 6);
+
+                        ctx.save();
+                        ctx.translate(cx + sway, rowY);
+                        ctx.globalAlpha = clamp((1 - fog) * 0.96, 0.08, 0.95);
+
+                        const isGoldenRice = (j === 1 || j === 3) && (i % 2 === 0);
+                        const isHyacinth = j === 0;
+                        ctx.fillStyle = isGoldenRice
+                            ? (depth > 0.45 ? '#b38d39' : '#d2ad56')
+                            : (isHyacinth ? '#1b6d5a' : (depth > 0.5 ? '#154b2c' : '#2f7f42'));
+
+                        ctx.beginPath();
+                        ctx.ellipse(0, -leafScale * 0.32, leafScale * 0.62, leafScale * 0.24, side * (-0.35 + j * 0.08), 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = isGoldenRice ? 'rgba(255, 232, 165, 0.4)' : 'rgba(167, 243, 180, 0.28)';
+                        ctx.beginPath();
+                        ctx.ellipse(0, -leafScale * 0.39, leafScale * 0.48, leafScale * 0.08, side * (-0.35 + j * 0.08), 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.restore();
+                    }
+                }
+            }
+
+            const speedIntensity = Math.sin(clamp(pDive * 1.1) * Math.PI);
+            if (speedIntensity > 0.08) {
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 246, 200, ${speedIntensity * 0.22})`;
+                ctx.lineWidth = 1.4;
+                for (let k = 0; k < 20; k++) {
+                    const ang = (k / 20) * Math.PI * 2;
+                    const r1 = 80 + ((pDive * 500 + k * 41) % 240);
+                    const r2 = r1 + 45 + speedIntensity * 95;
+                    ctx.beginPath();
+                    ctx.moveTo(sunX + Math.cos(ang) * r1, sunY + Math.sin(ang) * r1 * 0.7);
+                    ctx.lineTo(sunX + Math.cos(ang) * r2, sunY + Math.sin(ang) * r2 * 0.7);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            drawMotes(t, 1 - pDive * 0.15);
+        }
+
+        function drawMotes(t, alphaMul = 1) {
+            ctx.save();
+            motes.forEach(m => {
+                const mx = ((m.x + Math.sin(t * 0.25 + m.z * 8) * 0.04) % 1) * vw;
+                const my = ((m.y - t * m.speed * 10 + 10) % 1) * vh;
+                ctx.beginPath();
+                ctx.arc(mx, my, m.r * m.z * 1.4, 0, Math.PI * 2);
+                ctx.fillStyle = m.gold ? `rgba(252, 224, 140, ${0.42 * m.z * alphaMul})` : `rgba(167, 243, 208, ${0.35 * m.z * alphaMul})`;
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function drawMacroSplitScene(pSplit, t) {
+            const bg = ctx.createRadialGradient(vw * 0.5, vh * 0.48, 30, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.78);
+            bg.addColorStop(0, '#f3dfa7');
+            bg.addColorStop(0.26, '#879e54');
+            bg.addColorStop(0.62, '#1a4c32');
+            bg.addColorStop(1, '#081a12');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, vw, vh);
+
+            for (let i = 0; i < 12; i++) {
+                const bx = vw * (0.1 + ((i * 23) % 80) / 100) + Math.sin(t * 0.4 + i) * 18;
+                const by = vh * (0.15 + ((i * 31) % 70) / 100) + Math.cos(t * 0.35 + i) * 14;
+                const br = 40 + (i % 4) * 32;
+                const bGrad = ctx.createRadialGradient(bx, by, 4, bx, by, br);
+                bGrad.addColorStop(0, 'rgba(255, 244, 198, 0.25)');
+                bGrad.addColorStop(1, 'rgba(255, 244, 198, 0)');
+                ctx.fillStyle = bGrad;
+                ctx.beginPath();
+                ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const open = smooth(range(pSplit, 0.22, 0.88));
+            const zoom = lerp(0.86, 1.12, smooth(range(pSplit, 0, 1)));
+            const cx = vw * 0.5;
+            const cy = vh * 0.5;
+            const sepX = open * Math.min(vw * 0.16, 130);
+            const halfW = Math.min(vw * 0.2, 175) * zoom;
+            const hHeight = Math.min(vh * 0.42, 275) * zoom;
+
+            if (open > 0.05) {
+                const coreGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, halfW * 1.15);
+                coreGlow.addColorStop(0, `rgba(255, 252, 232, ${open * 0.92})`);
+                coreGlow.addColorStop(0.45, `rgba(232, 198, 118, ${open * 0.48})`);
+                coreGlow.addColorStop(1, 'rgba(232, 198, 118, 0)');
+                ctx.fillStyle = coreGlow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, halfW * 1.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                for (let s = 0; s < 38; s++) {
+                    const fy = cy + ((s / 37) - 0.5) * hHeight * 0.78;
+                    const wave = Math.sin(t * 2 + s * 0.45) * 6;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - sepX - 10, fy);
+                    ctx.bezierCurveTo(cx - sepX * 0.2, fy + wave, cx + sepX * 0.2, fy - wave, cx + sepX + 10, fy);
+                    ctx.strokeStyle = s % 3 === 0 ? `rgba(255, 252, 240, ${open * 0.9})` : `rgba(229, 196, 128, ${open * 0.75})`;
+                    ctx.lineWidth = s % 4 === 0 ? 1.8 : 0.9;
+                    ctx.stroke();
+                }
+
+                const padW = 104 * zoom * (0.4 + open * 0.6);
+                const padH = 68 * zoom * (0.4 + open * 0.6);
+                ctx.globalAlpha = smooth(range(open, 0.2, 0.9));
+                ctx.fillStyle = '#faf7ef';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                ctx.shadowBlur = 28;
+                roundRect(ctx, cx - padW / 2, cy - padH / 2, padW, padH, 16);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = 'rgba(26, 107, 68, 0.32)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(180, 155, 110, 0.28)';
+                ctx.lineWidth = 0.8;
+                for (let g = -3; g <= 3; g++) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx - padW * 0.38, cy + g * 7 * zoom);
+                    ctx.lineTo(cx + padW * 0.38, cy + g * 7 * zoom);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            drawFiberShellHalf(cx - sepX, cy, halfW, hHeight, -1, -open * 0.14);
+            drawFiberShellHalf(cx + sepX, cy, halfW, hHeight, 1, open * 0.14);
+            drawMotes(t, 0.85);
+        }
+
+        function drawFiberShellHalf(x, y, w, h, dir, rot) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+
+            const grad = ctx.createLinearGradient(0, -h / 2, dir * w, h / 2);
+            if (dir === -1) {
+                grad.addColorStop(0, '#468a4d');
+                grad.addColorStop(0.5, '#1e5b36');
+                grad.addColorStop(1, '#0e331f');
+            } else {
+                grad.addColorStop(0, '#d8b664');
+                grad.addColorStop(0.55, '#9b7b37');
+                grad.addColorStop(1, '#26584b');
+            }
+
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetX = dir * 8;
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, -h / 2);
+            ctx.bezierCurveTo(dir * w * 0.88, -h * 0.45, dir * w * 1.02, h * 0.45, 0, h / 2);
+            ctx.quadraticCurveTo(dir * -12, 0, 0, -h / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#efe2c3';
+            ctx.beginPath();
+            ctx.moveTo(0, -h / 2 + 8);
+            ctx.quadraticCurveTo(dir * 22, 0, 0, h / 2 - 8);
+            ctx.quadraticCurveTo(dir * -12, 0, 0, -h / 2 + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 250, 225, 0.22)';
+            ctx.lineWidth = 1.2;
+            for (let i = 1; i <= 6; i++) {
+                const off = i / 7;
+                ctx.beginPath();
+                ctx.moveTo(dir * 4, -h / 2 + 18);
+                ctx.bezierCurveTo(dir * w * off, -h * 0.28, dir * w * off, h * 0.28, dir * 4, h / 2 - 18);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawDropThroughOverlay(pDrop, t) {
+            dctx.clearRect(0, 0, vw, vh);
+            if (pDrop <= 0 || pDrop >= 1) return;
+
+            const travelY = lerp(-vh * 0.22, vh * 1.18, smooth(pDrop));
+            const cx = vw * 0.5;
+            const alpha = Math.sin(clamp(pDrop) * Math.PI);
+
+            dctx.save();
+            dctx.globalAlpha = clamp(alpha * 1.35, 0, 1);
+
+            const items = [
+                { dx: vw > 1024 ? -34 : -vw * 0.24, dy: 0, rot: -0.25 + pDrop * 0.7, w: 66, h: 38, col1: '#498b51', col2: '#1f5b37' },
+                { dx: vw > 1024 ? 36 : vw * 0.24, dy: 38, rot: 0.32 - pDrop * 0.65, w: 66, h: 38, col1: '#dcb766', col2: '#a68236' },
+                { dx: Math.sin(t * 1.5) * 6, dy: -56, rot: pDrop * 0.4, w: 54, h: 36, col1: '#faf7ef', col2: '#e4decb' }
+            ];
+
+            items.forEach((it, idx) => {
+                dctx.save();
+                dctx.translate(cx + it.dx, travelY + it.dy);
+                dctx.rotate(it.rot);
+                const grad = dctx.createLinearGradient(-it.w / 2, -it.h / 2, it.w / 2, it.h / 2);
+                grad.addColorStop(0, it.col1);
+                grad.addColorStop(1, it.col2);
+
+                dctx.shadowColor = 'rgba(12, 36, 25, 0.24)';
+                dctx.shadowBlur = 24;
+                dctx.shadowOffsetY = 14;
+                dctx.fillStyle = grad;
+                roundRect(dctx, -it.w / 2, -it.h / 2, it.w, it.h, idx === 2 ? 10 : 20);
+                dctx.fill();
+                dctx.shadowBlur = 0;
+
+                dctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                dctx.lineWidth = 1;
+                dctx.beginPath();
+                dctx.moveTo(-it.w * 0.3, 0);
+                dctx.lineTo(it.w * 0.3, 0);
+                dctx.stroke();
+                dctx.restore();
+            });
+            dctx.restore();
+        }
+
+        function drawAssemblyVortexScene(pAsm, t) {
+            const cx = vw * 0.5;
+            const cy = vh * 0.5;
+            const maxR = Math.min(vw, vh) * 0.42;
+
+            const bg = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(vw, vh) * 0.72);
+            bg.addColorStop(0, '#2c6244');
+            bg.addColorStop(0.45, '#123023');
+            bg.addColorStop(1, '#07150f');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, vw, vh);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR * 1.06, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(232, 189, 99, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR * 0.96, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(110, 231, 183, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([6, 8]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const spin = t * 0.55 + pAsm * 3.8;
+            vortexRibbons.forEach(rb => {
+                const a1 = rb.angle + spin * (1.1 - rb.dist * 0.4);
+                const a2 = a1 + rb.len;
+                const r = rb.dist * maxR * 1.05;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, a1, a2);
+                ctx.strokeStyle = `${rb.tint}${0.18 + (1 - rb.dist) * 0.48})`;
+                ctx.lineWidth = rb.width;
+                ctx.stroke();
+            });
+            ctx.restore();
+
+            const lock = smooth(range(pAsm, 0.12, 0.85));
+            const spread = (1 - lock) * 40;
+            const floatY = Math.sin(t * 2) * 5;
+            const scale = Math.min(vw / 560, 1.18) * (0.9 + lock * 0.1);
+            const pw = 230 * scale;
+            const ph = 92 * scale;
+
+            const layers = [
+                { label: '01 Release Liner', fill: '#e8e4da', stroke: 'rgba(12,36,25,0.22)', w: pw * 0.98, h: ph * 0.98, dy: spread * 2.2 },
+                { label: '02 Medical-Grade Adhesive', fill: 'rgba(200, 235, 215, 0.82)', stroke: '#34d399', w: pw, h: ph, dy: spread * 1.1 },
+                { label: '03 Pelepah Pisang Backing', fill: '#c8ab7c', stroke: '#e8cfa0', w: pw, h: ph, dy: 0 },
+                { label: '04 Eceng Gondok Matrix', fill: '#5d9e89', stroke: '#99e2cb', w: pw * 0.72, h: ph * 0.72, dy: -spread * 1.05 },
+                { label: '05 Jerami Padi Sterile Pad', fill: '#faf7f0', stroke: '#d6c8a8', w: pw * 0.36, h: ph * 0.62, dy: -spread * 2.1 }
+            ];
+
+            // Compute exploded callout leader alpha (visible while layers are separated)
+            const calloutAlpha = vw >= 900 ? clamp((1 - lock) * 1.4, 0, 0.92) * smooth(range(pAsm, 0.05, 0.25)) : 0;
+
+            layers.forEach((L, idx) => {
+                ctx.save();
+                ctx.translate(cx, cy + floatY + L.dy);
+                ctx.rotate(-0.08 * (1 - lock * 0.5));
+                ctx.scale(1, 0.78 + lock * 0.18);
+
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+                ctx.shadowBlur = idx === 0 ? 32 : 16;
+                ctx.shadowOffsetY = 8;
+
+                ctx.globalAlpha = idx === 0 ? (1 - lock * 0.88) : (idx === 1 ? (1 - lock * 0.65) : 1);
+                ctx.fillStyle = L.fill;
+                roundRect(ctx, -L.w / 2, -L.h / 2, L.w, L.h, idx === 4 ? 14 : L.h / 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = L.stroke;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                if (idx === 2) {
+                    ctx.fillStyle = 'rgba(65, 48, 22, 0.38)';
+                    for (let side of [-1, 1]) {
+                        for (let r = -1; r <= 1; r++) {
+                            for (let c = 0; c < 3; c++) {
+                                ctx.beginPath();
+                                ctx.arc(side * (pw * 0.25 + c * 11 * scale), r * 12 * scale, 1.8 * scale, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+
+                if (idx === 4) {
+                    ctx.fillStyle = '#0e4930';
+                    ctx.font = `700 ${Math.round(9 * scale)}px "JetBrains Mono", monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('TRIFIBRA', 0, -5 * scale);
+                    ctx.font = `500 ${Math.round(7.5 * scale)}px "JetBrains Mono", monospace`;
+                    ctx.fillText('STERILE PAD', 0, 7 * scale);
+                }
+
+                ctx.restore();
+
+                // Delicate floating layer callout lines on desktop during exploded view
+                if (calloutAlpha > 0.05) {
+                    const yPos = cy + floatY + L.dy;
+                    const side = idx % 2 === 0 ? 1 : -1;
+                    const startX = cx + side * (L.w * 0.44);
+                    const endX = cx + side * (pw * 0.62 + 34);
+                    ctx.save();
+                    ctx.globalAlpha = calloutAlpha;
+                    ctx.strokeStyle = 'rgba(232, 189, 99, 0.55)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, yPos);
+                    ctx.lineTo(endX, yPos);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e8bd63';
+                    ctx.beginPath();
+                    ctx.arc(startX, yPos, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = '600 9.5px "JetBrains Mono", monospace';
+                    ctx.fillStyle = 'rgba(246, 243, 236, 0.92)';
+                    ctx.textAlign = side === 1 ? 'left' : 'right';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(L.label.toUpperCase(), endX + side * 8, yPos);
+                    ctx.restore();
+                }
+            });
+
+            if (lock > 0.65) {
+                ctx.save();
+                ctx.globalAlpha = range(lock, 0.65, 1);
+                ctx.fillStyle = '#e8bd63';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('TRI-NATURAL FIBER MATRIX • LOCKED & STERILE', cx, cy + ph * 0.9 + 24);
+                ctx.restore();
+            }
+
+            drawMotes(t, 0.6);
+        }
+
+        function roundRect(context, x, y, width, height, radius) {
+            const r = Math.min(radius, width / 2, height / 2);
+            context.beginPath();
+            context.moveTo(x + r, y);
+            context.arcTo(x + width, y, x + width, y + height, r);
+            context.arcTo(x + width, y + height, x, y + height, r);
+            context.arcTo(x, y + height, x, y, r);
+            context.arcTo(x, y, x + width, y, r);
+            context.closePath();
+        }
+
+        /* ================= 3. MAIN LERP SCRUB LOOP ================= */
+        const el1a = document.getElementById('scene-1a');
+        const el1b = document.getElementById('scene-1b');
+        const el2 = document.getElementById('scene-2');
+        const elStore = document.getElementById('storefront-band');
+        const el4 = document.getElementById('scene-4');
+        const el4Cta = document.getElementById('scene-4-cta');
+        const el4Links = document.querySelectorAll('.scene-4-link');
+        const navbar = document.getElementById('navbar');
+        const progressEl = document.getElementById('scroll-progress');
+        const chapterDots = document.querySelectorAll('.chapter-dot');
+
+        let targetP = 0;
+        let currentP = 0;
+
+        function computeTargetProgress() {
+            const maxScroll = Math.max(1, storyTrack.offsetHeight - window.innerHeight);
+            targetP = clamp((window.scrollY - storyTrack.offsetTop) / maxScroll, 0, 1);
+
+            const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            progressEl.style.width = ((window.scrollY / docMax) * 100) + '%';
+        }
+        window.addEventListener('scroll', computeTargetProgress, { passive: true });
+        computeTargetProgress();
+
+        function tick(now) {
+            const t = now * 0.001;
+            currentP = lerp(currentP, targetP, 0.09);
+
+            const p = currentP;
+            ctx.clearRect(0, 0, vw, vh);
+
+            if (p < 0.34) {
+                const pDive = range(p, 0, 0.34);
+                drawValleyScene(pDive, t);
+                if (p > 0.25) {
+                    ctx.save();
+                    ctx.globalAlpha = smooth(range(p, 0.25, 0.34));
+                    drawMacroSplitScene(0, t);
+                    ctx.restore();
+                }
+            } else if (p < 0.62) {
+                drawMacroSplitScene(range(p, 0.30, 0.59), t);
+                if (p > 0.56) {
+                    ctx.save();
+                    ctx.globalAlpha = smooth(range(p, 0.56, 0.62));
+                    drawAssemblyVortexScene(0, t);
+                    ctx.restore();
+                }
+            } else {
+                drawAssemblyVortexScene(range(p, 0.72, 1.0), t);
+            }
+
+            const op1a = 1 - smooth(range(p, 0.06, 0.16));
+            el1a.style.opacity = op1a;
+            el1a.style.transform = `translateY(${-range(p, 0, 0.16) * 48}px) scale(${1 + range(p, 0, 0.16) * 0.06})`;
+
+            const op1b = Math.min(smooth(range(p, 0.14, 0.21)), 1 - smooth(range(p, 0.27, 0.33)));
+            el1b.style.opacity = op1b;
+            el1b.style.transform = `translateY(${lerp(24, -18, range(p, 0.14, 0.33))}px)`;
+
+            const op2 = Math.min(smooth(range(p, 0.36, 0.43)), 1 - smooth(range(p, 0.51, 0.57)));
+            el2.style.opacity = op2;
+            el2.style.transform = `translateY(${lerp(22, -16, range(p, 0.36, 0.57))}px)`;
+
+            const in3 = smooth(range(p, 0.55, 0.62));
+            const out3 = 1 - smooth(range(p, 0.73, 0.80));
+            const op3 = Math.min(in3, out3);
+            elStore.style.opacity = op3;
+            elStore.style.transform = `translateY(${lerp(28, 0, in3) - lerp(0, 32, 1 - out3)}px)`;
+            elStore.style.pointerEvents = op3 > 0.6 ? 'auto' : 'none';
+
+            drawDropThroughOverlay(range(p, 0.54, 0.80), t);
+
+            const op4 = smooth(range(p, 0.81, 0.89));
+            el4.style.opacity = op4;
+            el4.style.transform = `translateY(${lerp(24, 0, op4)}px)`;
+            const ctaOp = smooth(range(p, 0.90, 0.97));
+            el4Cta.style.opacity = ctaOp;
+            el4Links.forEach(a => {
+                a.style.pointerEvents = ctaOp > 0.5 ? 'auto' : 'none';
+            });
+
+            const inLightSection = (op3 > 0.55) || (window.scrollY > storyTrack.offsetTop + storyTrack.offsetHeight - 80);
+            if (inLightSection) {
+                navbar.classList.remove('nav-dark');
+                navbar.classList.add('nav-light');
+            } else {
+                navbar.classList.remove('nav-light');
+                navbar.classList.add('nav-dark');
+            }
+
+            const idx = p < 0.32 ? 0 : p < 0.56 ? 1 : p < 0.78 ? 2 : 3;
+            chapterDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        /* ================= 4. CLICK SPARKS, RIPPLES & TOAST ================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        document.addEventListener('click', (e) => {
+            const ring = document.createElement('span');
+            ring.className = 'click-pulse';
+            ring.style.left = `${e.clientX}px`; ring.style.top = `${e.clientY}px`;
+            document.body.appendChild(ring);
+            setTimeout(() => ring.remove(), 550);
+
+            const colors = ['#10b981', '#e8bd63', '#34d399'];
+            for (let i = 0; i < 6; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'click-spark';
+                const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
+                const dist = 24 + Math.random() * 18;
+                spark.style.left = `${e.clientX}px`; spark.style.top = `${e.clientY}px`;
+                spark.style.background = colors[i % colors.length];
+                spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                spark.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 500);
+            }
+        });
+
+        document.querySelectorAll('.ripple-host').forEach(host => {
+            host.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const circle = document.createElement('span');
+                const diameter = Math.max(rect.width, rect.height);
+                circle.className = 'ripple-circle';
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+                circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+                this.appendChild(circle);
+                setTimeout(() => circle.remove(), 550);
+            });
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        /* ================= 5. MATERIAL DETAIL MODAL DATA ================= */
+        const materialDetails = {
+            pisang: {
+                code: "FIBER-01",
+                badgeCls: "bg-emerald-100 text-leaf border-emerald-200",
+                tabActive: "bg-forest text-ivory",
+                roleTag: "Lapisan Dasar (Backing Layer)",
+                title: "Serat Pelepah Pisang",
+                subtitle: "Tulang punggung fleksibel dan breathable pada bodi plester TRIFIBRA",
+                activeIdx: 0,
+                whyChosen: "Limbah pelepah atau batang pisang pascapanen di Kalimantan Selatan sangat melimpah dan sering dibiarkan menumpuk tanpa nilai ekonomi tinggi. Pelepah pisang dipilih untuk mengubah limbah pertanian lokal menjadi bahan baku bernilai tambah sekaligus menekan ketergantungan pada material sintetis baru.",
+                componentFunction: "Melalui proses sortasi, pengeringan, dan ekstraksi serat, material ini diformulasikan sebagai komponen lapisan dasar plester (backing layer) yang menopang bantalan penyerap sekaligus menjadi tempat melekatnya perekat medis.",
+                contributions: [
+                    { label: "Daya Tahan & Kelenturan", desc: "Menopang struktur plester agar tetap utuh namun lentur mengikuti lekuk dan pergerakan kulit." },
+                    { label: "Sirkulasi Udara Alami", desc: "Struktur serat berpori membantu menjaga pertukaran udara sehingga area sekitar luka tetap nyaman." },
+                    { label: "Dampak Ekonomi Lokal", desc: "Membuka pendapatan tambahan berbasis ekonomi sirkular bagi Kelompok Tani Pisang mitra." }
+                ],
+                process: ["Pengumpulan Mitra Tani", "Sortasi & Pembersihan", "Pengeringan Terkontrol", "Ekstraksi & Pembentukan"],
+                partners: ["Kelompok Tani Pisang", "ULM & Lab Material", "Industri Manufaktur Alkes"]
+            },
+            jerami: {
+                code: "FIBER-02",
+                badgeCls: "bg-amber-100 text-amber-800 border-amber-200",
+                tabActive: "bg-amber-600 text-white",
+                roleTag: "Bantalan Penyerap (Absorbent Pad)",
+                title: "Selulosa Jerami Padi",
+                subtitle: "Inti bantalan steril yang bersentuhan langsung melindungi area luka",
+                activeIdx: 1,
+                whyChosen: "Sebagai residu utama pascapanen padi, jerami sering terbuang begitu saja atau dibakar. Kandungan serat selulosanya yang melimpah menjadikannya alternatif organik bernilai tinggi sekaligus membantu mengurangi limbah pertanian lokal.",
+                componentFunction: "Diolah melalui tahapan ekstraksi, pencucian, pengeringan, dan sterilisasi untuk membentuk bantalan penyerap (absorbent pad) lembut di bagian tengah plester yang berfungsi menutup dan menyerap cairan luka ringan.",
+                contributions: [
+                    { label: "Penyerapan & Proteksi", desc: "Menyerap cairan luka ringan sekaligus menjadi bantalan pelindung dari gesekan dan kotoran luar." },
+                    { label: "Kenyamanan Kontak Kulit", desc: "Dirancang bertekstur lembut agar nyaman digunakan dan meminimalkan rasa perih saat dilepas." },
+                    { label: "Pemberdayaan Petani", desc: "Mengubah sisa panen menjadi bahan bernilai tambah bagi Gapoktan Padi setempat." }
+                ],
+                process: ["Pasokan Gapoktan Padi", "Sortasi & Pencucian", "Ekstraksi Selulosa", "Pembentukan Pad & Sterilisasi"],
+                partners: ["Gapoktan Padi", "Lab Mikrobiologi & Biokompatibilitas", "Dinas Pertanian"]
+            },
+            eceng: {
+                code: "FIBER-03",
+                badgeCls: "bg-teal-100 text-teal-800 border-teal-200",
+                tabActive: "bg-teal-700 text-white",
+                roleTag: "Penguat Matriks Biomaterial",
+                title: "Serat Eceng Gondok",
+                subtitle: "Solusi biomaterial ganda untuk kekompakan serat dan pemulihan perairan",
+                activeIdx: 2,
+                whyChosen: "Eceng gondok tumbuh sangat cepat sebagai gulma perairan di sungai dan rawa Kalimantan Selatan hingga mengganggu aliran air serta ekosistem. Pemanfaatannya mengubah masalah lingkungan perairan menjadi pasokan serat alami berkelanjutan.",
+                componentFunction: "Berperan sebagai komponen penguat dan pendukung matriks komposit serat alami dalam formulasi TRIFIBRA—memperkuat kesatuan struktur serat bersama pelepah pisang dan jerami padi agar lembaran tetap stabil.",
+                contributions: [
+                    { label: "Integritas Komposit", desc: "Mendukung kekompakan jaringan serat organik selama pemrosesan hingga penggunaan pada kulit." },
+                    { label: "Substitusi Bahan Baru", desc: "Mengurangi ketergantungan pada bahan baku sintetis baru melalui pemanfaatan gulma lokal." },
+                    { label: "Manfaat Ekologis & Sosial", desc: "Membantu mengurangi kepadatan eceng gondok sekaligus memberi pendapatan bagi pengumpulnya." }
+                ],
+                process: ["Pengumpulan Perairan", "Sortasi & Pengeringan", "Ekstraksi & Purifikasi", "Integrasi Komposit & Uji"],
+                partners: ["Pengumpul Eceng Gondok", "Dinas Lingkungan Hidup", "ULM & Lab Material"]
+            },
+            qc: {
+                code: "QC-MED",
+                badgeCls: "bg-forest text-amber-200 border-forest",
+                tabActive: "bg-forest text-amber-200",
+                roleTag: "Perekat, Pelindung & Kepatuhan Medis",
+                title: "Standar Medis Ketat & Komponen Pendukung",
+                subtitle: "Menjembatani serat alami menjadi alat kesehatan yang fungsional dan aman",
+                activeIdx: 3,
+                whyChosen: "Plester luka bersentuhan langsung dengan kulit sehingga material ramah lingkungan saja tidak cukup. Dibutuhkan komponen medical-grade dan pengujian kualitas ketat agar produk aman, higienis, dan memenuhi regulasi alat kesehatan.",
+                componentFunction: "Mengintegrasikan tiga elemen penjaminan mutu & perakitan utama bersama ketiga serat alami: perekat medis, lapisan pelindung perekat, serta protokol pengujian sterilitas dan biokompatibilitas.",
+                subComponents: [
+                    { name: "Medical-Grade Adhesive", role: "Mengunci plester agar melekat stabil saat beraktivitas, namun tetap ramah kulit dan nyaman saat dilepas." },
+                    { name: "Release Liner", role: "Lapisan pelindung yang menjaga permukaan perekat dan bantalan tetap bersih serta higienis sebelum dipakai." },
+                    { name: "Kemasan & Uji Sterilitas", role: "Perakitan steril untuk melindungi produk dari kontaminasi mikroba selama penyimpanan hingga penggunaan." }
+                ],
+                contributions: [
+                    { label: "Keamanan & Biokompatibilitas", desc: "Meminimalkan risiko iritasi atau kontaminasi melalui pengujian laboratorium mikrobiologi & biokompatibilitas." },
+                    { label: "Keandalan Fungsi", desc: "Memastikan daya lekat yang konsisten dan standar mutu seragam pada tiap lembar plester." },
+                    { label: "Kepatuhan Regulasi", desc: "Menyiapkan produk agar memenuhi standar keamanan dan sertifikasi alat kesehatan." }
+                ],
+                process: ["Seleksi Supplier Medis", "Perakitan & Pengemasan", "Uji Mikrobiologi & Lab", "Sertifikasi & Regulasi"],
+                partners: ["Supplier Medical-Grade Adhesive & Release Liner", "Industri Manufaktur Alkes", "Lembaga Pengujian & Sertifikasi", "Dinas Kesehatan"]
+            }
+        };
+
+        const layerOrder = [
+            { key: "pisang", label: "01 Backing" },
+            { key: "jerami", label: "02 Sterile Pad" },
+            { key: "eceng", label: "03 Matriks" },
+            { key: "qc", label: "04 Med-Grade" }
+        ];
+
+        function openMaterialModal(key) {
+            renderMaterialDetail(key);
+            const modal = document.getElementById('material-modal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMaterialModal() {
+            const modal = document.getElementById('material-modal');
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+        function handleCardKey(e, key) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openMaterialModal(key);
+            }
+        }
+
+        function renderMaterialDetail(key) {
+            const m = materialDetails[key];
+            if (!m) return;
+            document.querySelectorAll('.mat-tab').forEach(btn => {
+                btn.className = btn.dataset.mat === key
+                    ? `mat-tab pressable px-3 py-1 rounded-full text-[11px] font-bold transition-all ${m.tabActive}`
+                    : 'mat-tab pressable px-3 py-1 rounded-full text-[11px] font-semibold text-forest/60 hover:text-forest hover:bg-forest/5 transition-all';
+            });
+
+            const body = document.getElementById('material-modal-body');
+            body.classList.remove('tab-panel-enter');
+            void body.offsetWidth;
+
+            const subHTML = m.subComponents ? `
+                <div class="mt-4">
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-forest/55 font-semibold mb-2">Rincian Fungsi Komponen Pendukung</p>
+                    <div class="grid sm:grid-cols-3 gap-2.5">
+                        ${m.subComponents.map(sc => `
+                            <div class="p-3.5 rounded-xl bg-white border border-forest/10">
+                                <p class="text-xs font-bold text-forest">${sc.name}</p>
+                                <p class="text-[11px] text-forest/70 mt-1 leading-relaxed">${sc.role}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            body.innerHTML = `
+                <div class="pb-4 border-b border-forest/10">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded font-mono text-[10px] font-semibold border ${m.badgeCls}">${m.code}</span>
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-forest/60">${m.roleTag}</span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-forest">${m.title}</h3>
+                    <p class="text-xs sm:text-sm text-forest/70 mt-1">${m.subtitle}</p>
+                </div>
+
+                <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    ${layerOrder.map((ly, i) => `
+                        <button onclick="renderMaterialDetail('${ly.key}')" class="pressable px-2.5 py-1.5 rounded-lg font-mono text-[10px] border text-left transition-all ${i === m.activeIdx ? 'bg-forest text-amber-200 border-forest font-semibold' : 'bg-white border-forest/10 text-forest/55 hover:text-forest'}">
+                            ${ly.label}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="mt-5 grid md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-white border border-forest/10">
+                        <h4 class="font-mono text-[10px] uppercase tracking-wider text-leaf font-semibold mb-1.5">Mengapa Dipilih (Alasan)</h4>
+                        <p class="text-xs text-forest/80 leading-relaxed">${m.whyChosen}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white border border-forest/10">
+                        <h4 class="font-mono text-[10px] uppercase tracking-wider text-leaf font-semibold mb-1.5">Fungsi &amp; Posisi Komponen</h4>
+                        <p class="text-xs text-forest/80 leading-relaxed">${m.componentFunction}</p>
+                    </div>
+                </div>
+
+                ${subHTML}
+
+                <div class="mt-5">
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-forest/60 font-semibold mb-2">Kontribusi terhadap Produk &amp; Dampak</p>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        ${m.contributions.map(c => `
+                            <div class="p-3.5 rounded-xl bg-sand/70 border border-forest/10">
+                                <p class="text-xs font-bold text-forest mb-1">${c.label}</p>
+                                <p class="text-[11px] text-forest/75 leading-relaxed">${c.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-forest/10 grid md:grid-cols-12 gap-4">
+                    <div class="md:col-span-7">
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-forest/60 font-semibold mb-2">Alur Pengolahan</p>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${m.process.map((step, i) => `
+                                <span class="px-2.5 py-1 rounded-lg bg-white border border-forest/10 text-[11px] text-forest"><strong class="text-leaf font-mono mr-1">0${i + 1}</strong>${step}</span>
+                                ${i < m.process.length - 1 ? '<span class="text-forest/35 text-xs">→</span>' : ''}
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="md:col-span-5">
+                        <p class="font-mono text-[10px] uppercase tracking-wider text-forest/60 font-semibold mb-2">Mitra Terkait</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${m.partners.map(pt => `<span class="px-2.5 py-1 rounded-full bg-forest/10 text-forest text-[10px] font-semibold">${pt}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            body.classList.add('tab-panel-enter');
+            body.scrollTop = 0;
+        }
+
+        /* ================= 6. INTERACTIVE TABS (SECTION B) ================= */
+        const tabData = {
+            proses: {
+                badge: "TEKNOLOGI MATERIAL",
+                title: "Ekstraksi Tiga Serat Alami Berstandar Medis",
+                desc: "Pelepah pisang, jerami padi, dan eceng gondok melalui sortasi, pengeringan, ekstraksi serat, hingga sterilisasi menjadi matriks plester yang kuat dan higienis.",
+                points: ["Mengurangi ketergantungan pada bahan baku sintetis baru", "Perekat medical-grade yang ramah kulit sensitif", "Didukung pengujian material & mikrobiologi"],
+                boxTitle: "3 Tahap Utama",
+                boxItems: ["Ekstraksi & Purifikasi", "Bantalan Steril", "Uji Biokompatibilitas"]
+            },
+            dampak: {
+                badge: "EKONOMI SIRKULAR",
+                title: "Memberdayakan Petani & Menjaga Ekosistem",
+                desc: "Menciptakan pendapatan tambahan berkelanjutan bagi Kelompok Tani Pisang, Gapoktan Padi, dan masyarakat pengumpul eceng gondok di Kalimantan Selatan.",
+                points: ["SDG 3: Kehidupan Sehat dan Sejahtera", "SDG 8 & 9: Ekonomi Lokal & Inovasi", "SDG 12: Produksi Bertanggung Jawab"],
+                boxTitle: "Target SDGs",
+                boxItems: ["SDG 3 • Kesehatan", "SDG 8 & 9 • Inovasi", "SDG 12 • Sirkular"]
+            },
+            segmen: {
+                badge: "SEGMEN & DISTRIBUSI",
+                title: "Dari Konsumen Harian hingga Skala Industri",
+                desc: "Dirancang sebagai perlindungan luka sehari-hari maupun bagian dari standar keselamatan kerja (K3) dan pengadaan fasilitas kesehatan.",
+                points: ["Individu & keluarga peduli lingkungan", "Rumah sakit, klinik, puskesmas & apotek", "Sekolah (UKS), kampus & perusahaan K3"],
+                boxTitle: "Saluran Utama",
+                boxItems: ["Marketplace & Resmi", "Apotek & Distributor", "Pengadaan Instansi"]
+            }
+        };
+
+        function switchTab(key) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-forest', 'text-ivory', 'font-bold');
+                btn.classList.add('text-forest/65', 'font-semibold');
+            });
+            const active = document.getElementById(`tab-${key}`);
+            active.classList.add('bg-forest', 'text-ivory', 'font-bold');
+            active.classList.remove('text-forest/65', 'font-semibold');
+
+            const display = document.getElementById('tab-display');
+            const d = tabData[key];
+            display.classList.remove('tab-panel-enter');
+            void display.offsetWidth;
+            display.innerHTML = `
+                <div class="sm:col-span-7 space-y-2.5">
+                    <span class="font-mono text-[10px] tracking-widest text-leaf font-semibold">${d.badge}</span>
+                    <h3 class="text-xl font-extrabold text-forest leading-snug">${d.title}</h3>
+                    <p class="text-xs text-forest/75 leading-relaxed">${d.desc}</p>
+                    <ul class="space-y-1.5 pt-1">
+                        ${d.points.map(p => `<li class="flex items-center gap-2 text-xs text-forest/90 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-leaf shrink-0"></span><span>${p}</span></li>`).join('')}
+                    </ul>
+                </div>
+                <div class="sm:col-span-5 rounded-xl bg-sand/75 border border-forest/10 p-4 space-y-2">
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-forest/65 font-semibold">${d.boxTitle}</p>
+                    ${d.boxItems.map((item, i) => `
+                        <div class="p-2.5 rounded-lg bg-white border border-forest/10 flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded bg-forest text-amber-200 font-mono text-[10px] font-bold flex items-center justify-center">0${i + 1}</span>
+                            <span class="text-xs font-semibold text-forest">${item}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            display.classList.add('tab-panel-enter');
+        }
+        switchTab('proses');
+
+        /* ================= 7. DYNAMIC ORDER MODAL & 3 DISTINCT WHATSAPP DRAFTS ================= */
+        const sharedOrderState = {
+            name: '',
+            contact: '',
+            city: ''
+        };
+
+        const orderConfigs = {
+            multipack: {
+                key: 'multipack',
+                badge: 'Personal Care • Format Pesanan Ritel',
+                title: 'TRIFIBRA Multipack',
+                subtitle: 'Isi data singkat di bawah ini untuk membuat draft pesan WhatsApp khusus pemesanan pribadi atau harian.',
+                tabActive: 'bg-forest text-ivory',
+                draftTag: 'Draft Personal',
+                submitLabel: 'Pesan Multipack via WhatsApp',
+                fields: [
+                    { id: 'name', shared: true, label: 'Nama Lengkap', type: 'text', placeholder: 'Contoh: Budi Santoso', required: true },
+                    { id: 'contact', shared: true, label: 'No. WhatsApp / Kontak (Opsional)', type: 'text', placeholder: 'Contoh: 0812-xxxx-xxxx', required: false },
+                    {
+                        id: 'mpVariant',
+                        label: 'Pilihan Varian Kemasan',
+                        type: 'select',
+                        required: true,
+                        options: [
+                            'Satuan / Uji Coba (Isi 5 Lembar)',
+                            'Multipack Harian (Isi 10 Lembar)',
+                            'Multipack Keluarga (Isi 20 Lembar)',
+                            'Mix Beberapa Varian Kemasan'
+                        ]
+                    },
+                    { id: 'mpQty', label: 'Jumlah Pesanan', type: 'text', placeholder: 'Contoh: 3 Pack', required: true },
+                    { id: 'city', shared: true, label: 'Kota / Alamat Pengiriman', type: 'text', placeholder: 'Contoh: Banjarmasin / Banjarbaru', required: true, span: 2 },
+                    { id: 'mpNote', label: 'Catatan Tambahan (Opsional)', type: 'textarea', placeholder: 'Contoh: Campur ukuran kecil & standar, untuk stok tas olahraga', required: false, span: 2 }
+                ],
+                buildMessage: (v) => {
+                    const nama = v.name || '[Nama Anda]';
+                    const kontak = v.contact || '-';
+                    const varian = v.mpVariant || 'Multipack Harian (Isi 10 Lembar)';
+                    const qty = v.mpQty || '[Jumlah Pack]';
+                    const kota = v.city || '[Kota/Alamat]';
+                    const note = v.mpNote || '-';
+                    return [
+                        'Halo Tim *TRIFIBRA*, saya ingin melakukan pemesanan *TRIFIBRA Multipack (Personal Care)*.',
+                        '',
+                        '*Detail Pesanan:*',
+                        `• Nama: ${nama}`,
+                        `• Kontak: ${kontak}`,
+                        `• Varian Kemasan: ${varian}`,
+                        `• Jumlah: ${qty}`,
+                        `• Kota/Alamat Kirim: ${kota}`,
+                        `• Catatan: ${note}`,
+                        '',
+                        'Mohon informasi ketersediaan stok, harga paket, serta estimasi ongkos kirimnya. Terima kasih!'
+                    ].join('\n');
+                }
+            },
+            p3k: {
+                key: 'p3k',
+                badge: 'Medication Kit • Format Rumah Tangga, UKS & Kantor',
+                title: 'Paket P3K Eco-Medical',
+                subtitle: 'Draft otomatis menyesuaikan kebutuhan unit Anda (rumah tangga, UKS sekolah, kampus, atau ruang kerja) termasuk opsi refill.',
+                tabActive: 'bg-amber-600 text-white',
+                draftTag: 'Draft Kit P3K',
+                submitLabel: 'Pesan Paket P3K via WhatsApp',
+                fields: [
+                    { id: 'name', shared: true, label: 'Nama PIC / Penanggung Jawab', type: 'text', placeholder: 'Contoh: Siti Rahma / Pengurus UKS', required: true },
+                    { id: 'p3kUnit', label: 'Unit / Lokasi Penggunaan', type: 'text', placeholder: 'Contoh: Rumah / UKS SMA / BEM Kampus', required: true },
+                    {
+                        id: 'p3kType',
+                        label: 'Jenis Paket P3K',
+                        type: 'select',
+                        required: true,
+                        options: [
+                            'Paket P3K Rumah Tangga (Compact Kit)',
+                            'Paket P3K Sekolah / UKS & Kampus',
+                            'Paket P3K Kantor / Ruang Kerja',
+                            'Refill Isi Ulang Plester TRIFIBRA',
+                            'Paket Kit Lengkap + Stok Refill'
+                        ]
+                    },
+                    { id: 'p3kQty', label: 'Jumlah Kit / Set', type: 'text', placeholder: 'Contoh: 2 Set Kit', required: true },
+                    {
+                        id: 'p3kSize',
+                        label: 'Preferensi Ukuran Plester',
+                        type: 'select',
+                        required: true,
+                        options: [
+                            'Standar (Campuran Beragam Ukuran)',
+                            'Dominan Ukuran Reguler / Jari',
+                            'Dominan Ukuran Lebar / Aktivitas Luar'
+                        ]
+                    },
+                    { id: 'city', shared: true, label: 'Kota & Target Pemakaian', type: 'text', placeholder: 'Contoh: Banjarbaru (untuk kegiatan minggu depan)', required: true },
+                    { id: 'p3kNote', label: 'Catatan / Kebutuhan Tambahan (Opsional)', type: 'textarea', placeholder: 'Contoh: Perlu kuitansi kegiatan, panduan penanganan luka, atau jadwal refill berkala', required: false, span: 2 }
+                ],
+                buildMessage: (v) => {
+                    const nama = v.name || '[Nama PIC]';
+                    const unit = v.p3kUnit || '[Unit/Lokasi]';
+                    const jenis = v.p3kType || 'Paket P3K Sekolah / UKS & Kampus';
+                    const qty = v.p3kQty || '[Jumlah Set]';
+                    const ukuran = v.p3kSize || 'Standar (Campuran Beragam Ukuran)';
+                    const kota = v.city || '[Kota/Target Waktu]';
+                    const note = v.p3kNote || '-';
+                    return [
+                        'Halo Tim *TRIFIBRA*, saya ingin memesan *Paket P3K Eco-Medical (Medication Kit)*.',
+                        '',
+                        '*Detail Kebutuhan P3K:*',
+                        `• Nama PIC: ${nama}`,
+                        `• Unit / Penggunaan: ${unit}`,
+                        `• Jenis Paket: ${jenis}`,
+                        `• Jumlah Kit/Set: ${qty}`,
+                        `• Preferensi Ukuran: ${ukuran}`,
+                        `• Kota & Target Pakai: ${kota}`,
+                        `• Catatan Tambahan: ${note}`,
+                        '',
+                        'Mohon informasi rincian isi paket, harga satuan/set, opsi isi ulang (refill), serta estimasi pengiriman. Terima kasih!'
+                    ].join('\n');
+                }
+            },
+            b2b: {
+                key: 'b2b',
+                badge: 'B2B & Institutional • Format Pengadaan & Kemitraan',
+                title: 'Pengadaan & Kemitraan',
+                subtitle: 'Draft formal untuk instansi kesehatan, apotek, distributor, perusahaan K3, maupun program CSR/ESG dan riset.',
+                tabActive: 'bg-teal-800 text-white',
+                draftTag: 'Draft B2B / Resmi',
+                submitLabel: 'Ajukan Penawaran B2B via WhatsApp',
+                fields: [
+                    { id: 'name', shared: true, label: 'Nama & Jabatan PIC', type: 'text', placeholder: 'Contoh: Andi Pratama — Staff Pengadaan', required: true },
+                    { id: 'b2bOrg', label: 'Nama Instansi / Perusahaan', type: 'text', placeholder: 'Contoh: Apotek Sehat / Klinik / PT ...', required: true },
+                    {
+                        id: 'b2bType',
+                        label: 'Skema Kerja Sama / Pengadaan',
+                        type: 'select',
+                        required: true,
+                        options: [
+                            'Pengadaan Grosir / Suplai Rutin Faskes & K3',
+                            'Kemitraan Apotek / Distributor / Reseller Resmi',
+                            'Program CSR / ESG / Kolaborasi Komunitas',
+                            'Kolaborasi Riset / Pengujian / Lisensi'
+                        ]
+                    },
+                    { id: 'b2bVol', label: 'Estimasi Volume Kebutuhan', type: 'text', placeholder: 'Contoh: 500 box / kontrak rutin', required: true },
+                    { id: 'city', shared: true, label: 'Wilayah / Kota Distribusi', type: 'text', placeholder: 'Contoh: Banjarmasin & Kalimantan Selatan', required: true },
+                    {
+                        id: 'b2bDocs',
+                        label: 'Kebutuhan Dokumen Awal',
+                        type: 'select',
+                        required: true,
+                        options: [
+                            'Company Profile & Daftar Harga Grosir',
+                            'Penawaran Resmi (Quotation) & Spesifikasi Teknis',
+                            'Draft Kerja Sama / MoU Kemitraan',
+                            'Jadwal Diskusi / Presentasi Produk'
+                        ]
+                    },
+                    { id: 'b2bNote', label: 'Catatan Tambahan (Opsional)', type: 'textarea', placeholder: 'Contoh: Jadwal rapat yang diusulkan atau persyaratan pengadaan instansi', required: false, span: 2 }
+                ],
+                buildMessage: (v) => {
+                    const nama = v.name || '[Nama & Jabatan PIC]';
+                    const org = v.b2bOrg || '[Nama Instansi/Perusahaan]';
+                    const skema = v.b2bType || 'Pengadaan Grosir / Suplai Rutin Faskes & K3';
+                    const vol = v.b2bVol || '[Estimasi Volume]';
+                    const kota = v.city || '[Wilayah Distribusi]';
+                    const docs = v.b2bDocs || 'Penawaran Resmi (Quotation) & Spesifikasi Teknis';
+                    const note = v.b2bNote || '-';
+                    return [
+                        'Halo Tim *TRIFIBRA*, kami bermaksud mengajukan diskusi terkait *Pengadaan B2B / Kemitraan Instansi*.',
+                        '',
+                        '*Profil & Kebutuhan Instansi:*',
+                        `• Nama & Jabatan PIC: ${nama}`,
+                        `• Instansi / Perusahaan: ${org}`,
+                        `• Skema Kerja Sama: ${skema}`,
+                        `• Estimasi Volume: ${vol}`,
+                        `• Wilayah / Lokasi: ${kota}`,
+                        `• Dokumen yang Dibutuhkan: ${docs}`,
+                        `• Catatan Tambahan: ${note}`,
+                        '',
+                        'Mohon dikirimkan informasi lanjutan, ketersediaan penawaran resmi, serta usulan waktu diskusi/presentasi. Terima kasih!'
+                    ].join('\n');
+                }
+            }
+        };
+
+        let currentOrderKey = 'multipack';
+        const packageFieldCache = {};
+
+        function openOrderModal(key) {
+            const validKey = orderConfigs[key] ? key : 'multipack';
+            switchOrderPackage(validKey);
+            const modal = document.getElementById('order-modal');
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderModal() {
+            const modal = document.getElementById('order-modal');
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function switchOrderPackage(key) {
+            if (!orderConfigs[key]) return;
+            currentOrderKey = key;
+            const cfg = orderConfigs[key];
+
+            // Update switcher tabs
+            document.querySelectorAll('.pkg-tab').forEach(btn => {
+                btn.className = btn.dataset.pkg === key
+                    ? `pkg-tab pressable px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${cfg.tabActive}`
+                    : 'pkg-tab pressable px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-forest/65 hover:text-forest hover:bg-forest/5 transition-all';
+            });
+
+            document.getElementById('order-badge').textContent = cfg.badge;
+            document.getElementById('selected-package').textContent = cfg.title;
+            document.getElementById('order-subtitle').textContent = cfg.subtitle;
+            document.getElementById('draft-tag').textContent = cfg.draftTag;
+            document.getElementById('wa-submit-label').textContent = cfg.submitLabel;
+
+            const container = document.getElementById('order-fields');
+            container.innerHTML = '';
+
+            cfg.fields.forEach(f => {
+                const wrap = document.createElement('div');
+                wrap.className = f.span === 2 ? 'sm:col-span-2' : '';
+
+                const label = document.createElement('label');
+                label.setAttribute('for', `field-${f.id}`);
+                label.className = 'block text-[11px] font-bold text-forest/80 mb-1';
+                label.textContent = f.label + (f.required ? ' *' : '');
+                wrap.appendChild(label);
+
+                let input;
+                const savedVal = f.shared ? (sharedOrderState[f.id] || '') : (packageFieldCache[`${key}_${f.id}`] || '');
+
+                if (f.type === 'select') {
+                    input = document.createElement('select');
+                    input.className = 'w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/15 text-xs text-forest font-medium focus:outline-none focus:border-leaf focus:ring-2 focus:ring-leaf/15';
+                    f.options.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt;
+                        o.textContent = opt;
+                        if (savedVal === opt) o.selected = true;
+                        input.appendChild(o);
+                    });
+                } else if (f.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 2;
+                    input.placeholder = f.placeholder || '';
+                    input.value = savedVal;
+                    input.className = 'w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/15 text-xs text-forest focus:outline-none focus:border-leaf focus:ring-2 focus:ring-leaf/15 resize-none';
+                } else {
+                    input = document.createElement('input');
+                    input.type = f.type || 'text';
+                    input.placeholder = f.placeholder || '';
+                    input.value = savedVal;
+                    input.className = 'w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/15 text-xs text-forest focus:outline-none focus:border-leaf focus:ring-2 focus:ring-leaf/15';
+                }
+
+                input.id = `field-${f.id}`;
+                if (f.required) input.required = true;
+
+                const onChange = () => {
+                    if (f.shared) sharedOrderState[f.id] = input.value;
+                    else packageFieldCache[`${key}_${f.id}`] = input.value;
+                    updateWaPreview();
+                };
+                input.addEventListener('input', onChange);
+                input.addEventListener('change', onChange);
+
+                wrap.appendChild(input);
+                container.appendChild(wrap);
+            });
+
+            updateWaPreview();
+        }
+
+        function getOrderFormValues() {
+            const cfg = orderConfigs[currentOrderKey];
+            const values = {};
+            cfg.fields.forEach(f => {
+                const el = document.getElementById(`field-${f.id}`);
+                values[f.id] = el ? el.value.trim() : '';
+            });
+            return values;
+        }
+
+        function updateWaPreview() {
+            const cfg = orderConfigs[currentOrderKey];
+            const msg = cfg.buildMessage(getOrderFormValues());
+            document.getElementById('wa-preview-text').textContent = msg;
+        }
+
+        function copyWaDraft() {
+            const text = document.getElementById('wa-preview-text').textContent;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Draft chat WhatsApp berhasil disalin!'))
+                    .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Draft chat WhatsApp berhasil disalin!');
+            } catch {
+                showToast('Gagal menyalin otomatis, silakan salin manual.');
+            }
+            ta.remove();
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const cfg = orderConfigs[currentOrderKey];
+            const message = cfg.buildMessage(getOrderFormValues());
+            const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast('Membuka WhatsApp dengan draft pesanan...');
+            closeOrderModal();
+        }
+
+        function handleModalBackdrop(e, id) {
+            if (e.target.id === id) {
+                if (id === 'material-modal') closeMaterialModal();
+                if (id === 'order-modal') closeOrderModal();
+            }
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMaterialModal();
+                closeOrderModal();
+            }
+        });
+    </script>
+</body>
+</html>
